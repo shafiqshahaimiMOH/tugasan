@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sistem Tugasan Juru X-Ray Kesihatan Awam Daerah Jempol</title>
+  <title>Sistem Tugasan Juru X-Ray - Unit Radiologi Daerah Jempol</title>
 
   <!-- Sokongan PWA Android & iOS -->
   <link rel="manifest" href="manifest.json" />
@@ -13,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="X-Ray Daerah" />
+  <meta name="apple-mobile-web-app-title" content="Radiologi Jempol" />
   <meta name="theme-color" content="#0f766e" />
 
   <!-- Tailwind CSS, Chart.js & FontAwesome CDN -->
@@ -78,7 +77,7 @@
       bottom: calc(4.75rem + var(--sab));
     }
 
-    /* Hide scrollbar cleanly */
+    /* Sembunyikan scrollbar dengan kemas */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -91,7 +90,7 @@
 <body class="antialiased select-none">
 
   <!-- GLOBAL LOADING OVERLAY -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs px-6">
+  <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm px-6">
     <div class="bg-white rounded-2xl shadow-2xl px-6 py-5 flex flex-col items-center gap-3 max-w-xs w-full">
       <div class="w-10 h-10 border-4 border-primary-100 border-t-primary-700 rounded-full animate-spin"></div>
       <p id="loadingText" class="text-sm font-semibold text-slate-700 text-center">Memproses data...</p>
@@ -101,8 +100,8 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toastContainer" class="fixed left-4 right-4 toast-bottom-offset z-40 pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <!-- CONFIRMATION MODAL (Untuk elak masalah confirm() pada iOS PWA) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs px-5">
+  <!-- CONFIRMATION MODAL (Elak masalah confirm() pada iOS PWA) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm px-5">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5">
       <div class="flex items-start gap-3">
         <div id="confirmIconWrap" class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
@@ -133,7 +132,7 @@
         </div>
         <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Sistem Tugasan Juru X-Ray</h1>
         <p class="text-xs font-medium text-primary-700 bg-primary-50 px-3 py-1 rounded-full mt-1.5">
-          Unit Radiologi Kesihatan Awam Daerah Jempol
+          Unit Radiologi Daerah Jempol
         </p>
       </div>
 
@@ -144,7 +143,7 @@
 
       <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Emel Staf</label>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Emel Pengguna</label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
               <i class="fa-solid fa-envelope"></i>
@@ -174,7 +173,12 @@
         </button>
       </form>
 
-      <p class="text-[11px] text-center text-slate-400 mt-6">
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 flex-wrap">
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Penyelaras Daerah</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Ketua Unit</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Staf</span>
+      </div>
+      <p class="text-[11px] text-center text-slate-400 mt-2">
         Sesi akan disimpan secara automatik pada peranti ini.
       </p>
     </div>
@@ -185,7 +189,7 @@
 
     <!-- HEADER ATAS -->
     <header class="sticky top-0 z-30 bg-primary-800 text-white shadow-md safe-top px-4 pb-3">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-x-ray text-lg"></i>
@@ -198,8 +202,8 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="headerRoleBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/20 text-white">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="headerRoleBadge" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-white whitespace-nowrap">
             Staf
           </span>
           <button id="refreshBtn" type="button" title="Muat Semula Data"
@@ -220,9 +224,18 @@
 
       <!-- ===== TAB A: DASHBOARD ===== -->
       <div id="tab-dashboard" class="tab-panel space-y-4">
+        <!-- Lencana Skop Akses Semasa -->
+        <div id="scopeBanner" class="bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i id="scopeBannerIcon" class="fa-solid fa-shield-halved text-primary-600 text-sm shrink-0"></i>
+            <p id="scopeBannerText" class="text-xs font-semibold text-slate-700 truncate">Skop Pemantauan</p>
+          </div>
+          <span id="scopeRolePill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 shrink-0">Peranan</span>
+        </div>
+
         <!-- Kad 2x2 -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 uppercase">Jumlah</span>
               <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
@@ -230,10 +243,10 @@
               </span>
             </div>
             <p id="statTotal" class="text-2xl font-extrabold text-slate-800 mt-2">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Semua tugasan</p>
+            <p id="statTotalSub" class="text-[11px] text-slate-400 mt-0.5">Semua tugasan</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-cyan-700 uppercase">Aktif</span>
               <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-sm">
@@ -244,7 +257,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Belum selesai</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-700 uppercase">Selesai</span>
               <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
@@ -255,7 +268,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5">Completed</p>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-red-200 bg-red-50/30">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200 bg-red-50/30">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-red-700 uppercase">Lewat</span>
               <span class="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-sm">
@@ -269,7 +282,7 @@
 
         <!-- Carta Donat Status & Keutamaan -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
               <i class="fa-solid fa-chart-pie text-primary-600"></i>
               Status Tugasan
@@ -279,7 +292,7 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
             <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
               <i class="fa-solid fa-bolt text-amber-500"></i>
               Tahap Keutamaan
@@ -291,7 +304,7 @@
         </div>
 
         <!-- Senarai Tugasan Hampir Tarikh Akhir -->
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
               <i class="fa-solid fa-calendar-exclamation text-rose-500"></i>
@@ -308,16 +321,16 @@
       <!-- ===== TAB B: TUGASAN ===== -->
       <div id="tab-tugasan" class="tab-panel hidden space-y-3">
         <!-- Bar Carian & Filter -->
-        <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-2.5">
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
               <i class="fa-solid fa-magnifying-glass"></i>
             </span>
-            <input id="searchTaskInput" type="search" placeholder="Cari tajuk, staf, klinik, kategori..."
+            <input id="searchTaskInput" type="search" placeholder="Cari tajuk, kategori, huraian..."
               class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-primary-600 outline-none" />
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div id="taskFilterGrid" class="grid grid-cols-2 gap-2">
             <select id="filterStaff" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none">
               <option value="">Semua Staf</option>
             </select>
@@ -334,8 +347,8 @@
             <select id="sortTasks" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none">
               <option value="dueAsc">Susun: Tarikh Akhir (Terawal)</option>
               <option value="dueDesc">Susun: Tarikh Akhir (Terkini)</option>
-              <option value="staffAsc">Susun: Nama Staf (A-Z)</option>
-              <option value="staffDesc">Susun: Nama Staf (Z-A)</option>
+              <option value="staffAsc" class="staff-sort-opt">Susun: Nama Staf (A-Z)</option>
+              <option value="staffDesc" class="staff-sort-opt">Susun: Nama Staf (Z-A)</option>
             </select>
           </div>
         </div>
@@ -351,13 +364,13 @@
         <div id="tasksCardList" class="space-y-3"></div>
       </div>
 
-      <!-- ===== TAB C: + CIPTA / EDIT TUGASAN (KHUSUS ADMIN) ===== -->
+      <!-- ===== TAB C: + CIPTA / EDIT TUGASAN (ADMIN & KETUA UNIT) ===== -->
       <div id="tab-cipta" class="tab-panel hidden">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
               <h2 id="taskFormTitle" class="text-base font-extrabold text-slate-800">Cipta Tugasan Baru</h2>
-              <p id="taskFormSubtitle" class="text-xs text-slate-500">Agihkan tugasan kepada seorang atau lebih Juru X-Ray daerah</p>
+              <p id="taskFormSubtitle" class="text-xs text-slate-500">Agihkan tugasan kepada Ketua Unit atau Juru X-Ray</p>
             </div>
             <button id="cancelEditTaskBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">
               Batal Edit
@@ -401,62 +414,67 @@
               </div>
             </div>
 
-            <!-- MOD CIPTA BAHARU: PILIHAN BERBILANG STAF (CHECKBOX) -->
+            <!-- MOD CIPTA BAHARU: PILIHAN BERBILANG PENERIMA (CHECKBOX) -->
             <div id="taskMultiStaffWrap" class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <label class="block text-xs font-bold text-slate-600">Pilih Staf (Boleh Pilih Lebih Dari 1) *</label>
+                <label class="block text-xs font-bold text-slate-600">Pilih Penerima Tugasan (Boleh Pilih &gt;1) *</label>
                 <span id="selectedStaffCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200">
-                  0 staf dipilih
+                  0 dipilih
                 </span>
               </div>
 
               <!-- Tapisan Ringkas & Butang Pantas -->
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div id="taskRecipientFilterGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
                       <i class="fa-solid fa-magnifying-glass"></i>
                     </span>
-                    <input id="taskStaffSearch" type="search" placeholder="Cari nama staf..."
+                    <input id="taskStaffSearch" type="search" placeholder="Cari nama..."
                       class="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-primary-600 outline-none" />
                   </div>
+                  <select id="taskStaffRoleFilter" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-primary-600 outline-none">
+                    <option value="">Ketua Unit &amp; Staf</option>
+                    <option value="Ketua Unit">Ketua Unit Sahaja</option>
+                    <option value="Staf">Staf Sahaja</option>
+                  </select>
                   <select id="taskStaffClinicFilter" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-primary-600 outline-none">
                     <option value="">Semua Klinik</option>
                   </select>
                 </div>
 
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <button id="selectAllStaffBtn" type="button"
                       class="px-3 py-1.5 rounded-lg bg-primary-600 active:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
                       <i class="fa-solid fa-check-double"></i>
-                      <span>Pilih Semua</span>
+                      <span>Pilih Semua Dipapar</span>
                     </button>
                     <button id="clearAllStaffBtn" type="button"
                       class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 active:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
                       <i class="fa-solid fa-xmark"></i>
-                      <span>Kosongkan Pilihan</span>
+                      <span>Kosongkan</span>
                     </button>
                   </div>
                 </div>
 
-                <!-- Senarai Checkbox Staf -->
+                <!-- Senarai Checkbox Penerima -->
                 <div id="taskStaffCheckboxList" class="max-h-60 overflow-y-auto space-y-1.5 pr-0.5"></div>
               </div>
             </div>
 
-            <!-- MOD EDIT TUGASAN: PILIHAN TUNGGAL STAF -->
+            <!-- MOD EDIT TUGASAN: PILIHAN TUNGGAL PENERIMA -->
             <div id="taskSingleStaffWrap" class="hidden space-y-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Staf (Pemilik Tugasan) *</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Penerima Tugasan *</label>
                 <select id="taskStaffSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-primary-600 outline-none">
-                  <option value="">-- Pilih Juru X-Ray --</option>
+                  <option value="">-- Pilih Penerima --</option>
                 </select>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Emel Staf (Auto)</label>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Emel (Auto)</label>
                   <input id="taskEmel" type="email" readonly placeholder="Auto diisi"
                     class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 outline-none" />
                 </div>
@@ -507,17 +525,17 @@
 
       <!-- ===== TAB D: PRESTASI ===== -->
       <div id="tab-prestasi" class="tab-panel hidden space-y-4">
-        <!-- Team Performance -->
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <!-- Team / Unit / Individual Performance -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
             <i class="fa-solid fa-ranking-star text-primary-600"></i>
-            Prestasi Pasukan (Team Performance)
+            <span id="performanceHeadingText">Prestasi Pasukan Daerah</span>
           </h2>
           <div id="teamPerformanceList" class="space-y-3.5"></div>
         </div>
 
         <!-- Kalendar / Senarai Tarikh Akhir Bulanan -->
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
               <i class="fa-solid fa-calendar-days text-primary-600"></i>
@@ -551,12 +569,15 @@
         </div>
       </div>
 
-      <!-- ===== TAB E: STAF (KHUSUS ADMIN) ===== -->
+      <!-- ===== TAB E: STAF / PENGURUSAN AKAUN (KHUSUS ADMIN - PENYELARAS DAERAH) ===== -->
       <div id="tab-staf" class="tab-panel hidden space-y-4">
-        <!-- Borang Tambah / Kemaskini Staf -->
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <!-- Borang Tambah / Kemaskini Akaun -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-            <h2 id="userFormTitle" class="text-sm font-extrabold text-slate-800">Tambah Akaun Staf</h2>
+            <div>
+              <h2 id="userFormTitle" class="text-sm font-extrabold text-slate-800">Tambah Akaun Pengguna</h2>
+              <p class="text-[11px] text-slate-500">Tetapkan peranan Penyelaras Daerah, Ketua Unit atau Staf</p>
+            </div>
             <button id="cancelEditUserBtn" type="button" class="hidden px-3 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">
               Batal
             </button>
@@ -578,19 +599,20 @@
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 outline-none" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Klinik / Fasiliti *</label>
-                <input id="userKlinik" type="text" required placeholder="Contoh: KK Bandar"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 outline-none" />
+                <label class="block text-xs font-bold text-slate-600 mb-1">Peranan Akses *</label>
+                <select id="userPeranan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-primary-600 outline-none">
+                  <option value="Staf">Staf (Juru X-Ray)</option>
+                  <option value="Ketua Unit">Ketua Unit</option>
+                  <option value="Admin">Admin (Penyelaras Daerah)</option>
+                </select>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Peranan *</label>
-                <select id="userPeranan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-primary-600 outline-none">
-                  <option value="Staf">Staf</option>
-                  <option value="Admin">Admin</option>
-                </select>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Klinik / Fasiliti *</label>
+                <input id="userKlinik" type="text" required placeholder="Contoh: KK Bahau"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-primary-600 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">Kata Laluan <span id="passwordReqHint">*</span></label>
@@ -599,20 +621,29 @@
               </div>
             </div>
 
+            <!-- Nota Pintar Skop Ketua Unit -->
+            <div id="ketuaUnitScopeHint" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 leading-relaxed">
+              <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
+              <strong>Tip Skop Ketua Unit:</strong> Masukkan nama klinik spesifik (contoh: <strong>KK Bahau</strong>) jika Ketua Unit menyelia klinik tersebut sahaja, atau taip <strong>PKD Jempol</strong> / <strong>Semua Klinik</strong> jika Ketua Unit memantau keseluruhan daerah.
+            </div>
+
             <button id="userSubmitBtn" type="submit"
               class="w-full py-3 rounded-xl bg-primary-700 hover:bg-primary-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-user-plus"></i>
-              <span id="userSubmitLabel">Simpan Akaun Staf</span>
+              <span id="userSubmitLabel">Simpan Akaun Pengguna</span>
             </button>
           </form>
         </div>
 
-        <!-- Senarai Staf -->
-        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Senarai Juru X-Ray Daerah</h2>
-            <span id="staffTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700">0 Staf</span>
+        <!-- Senarai Pengguna Mengikut Peranan -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Senarai Akaun Unit Radiologi</h2>
+            <span id="staffTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700">0 Akaun</span>
           </div>
+
+          <div id="roleBreakdownBadges" class="flex items-center gap-1.5 flex-wrap"></div>
+
           <div id="usersList" class="space-y-2.5"></div>
         </div>
       </div>
@@ -632,7 +663,7 @@
           <span class="text-[10px] font-semibold">Tugasan</span>
         </button>
 
-        <button type="button" data-tab="cipta" data-admin-only="true" class="nav-btn flex flex-col items-center justify-center py-0.5 text-slate-400">
+        <button type="button" data-tab="cipta" data-supervisor-only="true" class="nav-btn flex flex-col items-center justify-center py-0.5 text-slate-400">
           <span class="w-10 h-10 -mt-3 rounded-2xl bg-primary-700 text-white shadow-md shadow-primary-700/30 flex items-center justify-center">
             <i class="fa-solid fa-plus text-base"></i>
           </span>
@@ -646,7 +677,7 @@
 
         <button type="button" data-tab="staf" data-admin-only="true" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
           <i class="fa-solid fa-users-gear text-lg mb-0.5"></i>
-          <span class="text-[10px] font-semibold">Staf</span>
+          <span class="text-[10px] font-semibold">Akaun</span>
         </button>
       </div>
     </nav>
@@ -656,7 +687,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v1";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v2";
 
     // State Global
     const state = {
@@ -764,14 +795,159 @@
         .replace(/'/g, "&#39;");
     }
 
+    function escapeJsAttr(str) {
+      if (str === null || str === undefined) return "";
+      return escapeHtml(String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+    }
+
+    // ==================== SISTEM 3 PERANAN AKSES ====================
+    // 1. "Admin"      -> Admin (Penyelaras Daerah)
+    // 2. "Ketua Unit" -> Ketua Unit (Seliaan Klinik / Daerah)
+    // 3. "Staf"       -> Staf (Juru X-Ray)
+    function normalizeRole(rawRole) {
+      const r = String(rawRole || "").trim().toLowerCase();
+      if (r.includes("admin") || r.includes("penyelaras") || r.includes("pentadbir")) {
+        return "Admin";
+      }
+      if (r.includes("ketua")) {
+        return "Ketua Unit";
+      }
+      return "Staf";
+    }
+
+    function getRoleDisplayLabel(role) {
+      const norm = normalizeRole(role);
+      if (norm === "Admin") return "Admin (Penyelaras Daerah)";
+      if (norm === "Ketua Unit") return "Ketua Unit";
+      return "Staf";
+    }
+
+    function getRoleBadgeClasses(role) {
+      const norm = normalizeRole(role);
+      if (norm === "Admin") return "bg-purple-100 text-purple-700 border border-purple-200";
+      if (norm === "Ketua Unit") return "bg-amber-100 text-amber-800 border border-amber-200";
+      return "bg-teal-100 text-teal-800 border border-teal-200";
+    }
+
+    function isDistrictScopeClinic(klinik) {
+      const k = String(klinik || "").trim().toLowerCase();
+      if (!k) return false;
+      return (
+        k === "pkd" ||
+        k.startsWith("pkd ") ||
+        k.includes("pejabat kesihatan daerah") ||
+        k === "semua" ||
+        k === "semua klinik" ||
+        k === "seluruh daerah" ||
+        k === "daerah" ||
+        k === "daerah jempol"
+      );
+    }
+
+    function getCurrentRole() {
+      return normalizeRole(state.currentUser?.peranan);
+    }
+
+    function isAdmin() {
+      return getCurrentRole() === "Admin";
+    }
+
+    function isKetuaUnit() {
+      return getCurrentRole() === "Ketua Unit";
+    }
+
+    function isSupervisor() {
+      const role = getCurrentRole();
+      return role === "Admin" || role === "Ketua Unit";
+    }
+
+    function hasDistrictWideView() {
+      if (isAdmin()) return true;
+      if (isKetuaUnit() && isDistrictScopeClinic(state.currentUser?.klinik)) return true;
+      return false;
+    }
+
+    function isSameClinicAsCurrentUser(klinik) {
+      const myClinic = String(state.currentUser?.klinik || "").trim().toLowerCase();
+      const targetClinic = String(klinik || "").trim().toLowerCase();
+      return Boolean(myClinic && targetClinic && myClinic === targetClinic);
+    }
+
+    function isOwnTask(task) {
+      const myEmail = String(state.currentUser?.emel || "").trim().toLowerCase();
+      const taskEmail = String(task?.emelStaf || "").trim().toLowerCase();
+      return Boolean(myEmail && taskEmail && myEmail === taskEmail);
+    }
+
+    // Siapa boleh tukar status (Pending / In Progress / Completed)
+    function canModifyTaskStatus(task) {
+      if (isAdmin()) return true;
+      if (isOwnTask(task)) return true;
+      if (isKetuaUnit()) {
+        return hasDistrictWideView() || isSameClinicAsCurrentUser(task?.klinik);
+      }
+      return false;
+    }
+
+    // Siapa boleh Edit butiran, Padam, atau Hantar Peringatan Loceng pada kad tugasan
+    function canManageTaskRecord(task) {
+      if (isAdmin()) return true;
+      if (isKetuaUnit()) {
+        // Ketua Unit mengurus tugasan staf seliaan, tetapi tidak boleh memadam/mengubah tarikh tugasan milik diri sendiri
+        if (isOwnTask(task)) return false;
+        const ownerUser = state.users.find(
+          (u) => u.emel.toLowerCase() === String(task?.emelStaf || "").trim().toLowerCase()
+        );
+        if (ownerUser && normalizeRole(ownerUser.peranan) === "Admin") return false;
+        return hasDistrictWideView() || isSameClinicAsCurrentUser(task?.klinik);
+      }
+      return false;
+    }
+
+    // Senarai pengguna yang boleh menerima agihan tugasan mengikut peranan semasa
+    function getAssignableUsers() {
+      const myEmail = String(state.currentUser?.emel || "").trim().toLowerCase();
+
+      if (isAdmin()) {
+        // Penyelaras Daerah boleh agih kepada semua Ketua Unit & Staf di seluruh daerah
+        return state.users.filter((u) => normalizeRole(u.peranan) !== "Admin");
+      }
+
+      if (isKetuaUnit()) {
+        if (hasDistrictWideView()) {
+          // Ketua Unit skop daerah boleh agih kepada Staf & Ketua Unit klinik lain (kecuali Admin & diri sendiri)
+          return state.users.filter((u) => {
+            const uRole = normalizeRole(u.peranan);
+            const uEmail = String(u.emel || "").trim().toLowerCase();
+            return uRole !== "Admin" && uEmail !== myEmail;
+          });
+        }
+        // Ketua Unit klinik spesifik boleh agih kepada Staf di bawah kliniknya sahaja
+        return state.users.filter((u) => {
+          const uRole = normalizeRole(u.peranan);
+          const uEmail = String(u.emel || "").trim().toLowerCase();
+          return uRole === "Staf" && uEmail !== myEmail && isSameClinicAsCurrentUser(u.klinik);
+        });
+      }
+
+      return [];
+    }
+
     // ==================== API FETCH (GAS CORS-SAFE POST) ====================
     async function postToGAS(payload) {
+      const enrichedPayload = {
+        requesterEmel: state.currentUser?.emel || "",
+        requesterPeranan: state.currentUser?.peranan || "",
+        ...payload
+      };
+
       const response = await fetch(API_URL, {
         method: "POST",
+        redirect: "follow",
         headers: {
           "Content-Type": "text/plain;charset=utf-8"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(enrichedPayload)
       });
 
       const text = await response.text();
@@ -817,7 +993,7 @@
         nama: String(u.Nama ?? u.nama ?? u.Name ?? u.name ?? ""),
         emel: String(u.Emel ?? u.emel ?? u.Email ?? u.email ?? ""),
         klinik: String(u.Klinik ?? u.klinik ?? u.Clinic ?? u.clinic ?? ""),
-        peranan: String(u.Peranan ?? u.peranan ?? u.Role ?? u.role ?? "Staf"),
+        peranan: normalizeRole(u.Peranan ?? u.peranan ?? u.Role ?? u.role ?? "Staf"),
         kataLaluan: String(u.KataLaluan ?? u.kataLaluan ?? u.Password ?? u.password ?? "")
       };
     }
@@ -905,11 +1081,6 @@
       return Math.floor(diffMs / (1000 * 60 * 60 * 24));
     }
 
-    function isAdmin() {
-      const role = String(state.currentUser?.peranan || "").toLowerCase();
-      return role.includes("admin") || role.includes("pentadbir") || role.includes("ketua");
-    }
-
     // ==================== SESI & PENGESAHAN ====================
     function saveUserSession(user) {
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(user));
@@ -932,6 +1103,8 @@
     function saveCachedData() {
       try {
         localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({
+          ownerEmel: state.currentUser?.emel || "",
+          ownerRole: getCurrentRole(),
           users: state.users,
           tasks: state.tasks
         }));
@@ -943,8 +1116,14 @@
         const raw = localStorage.getItem(STORAGE_CACHE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.users)) state.users = parsed.users;
-        if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
+        if (
+          (parsed.ownerEmel && parsed.ownerEmel !== state.currentUser?.emel) ||
+          (parsed.ownerRole && parsed.ownerRole !== getCurrentRole())
+        ) {
+          return;
+        }
+        if (Array.isArray(parsed.users)) state.users = parsed.users.map(normalizeUser);
+        if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks.map(normalizeTask);
       } catch {}
     }
 
@@ -980,6 +1159,8 @@
         }
 
         state.currentUser = user;
+        state.users = [];
+        state.tasks = [];
         saveUserSession(user);
         enterApp();
         await fetchAllData(true);
@@ -992,14 +1173,16 @@
       }
     }
 
-    async function handleLogout() {
-      const ok = await openConfirm({
-        title: "Log Keluar",
-        message: "Adakah anda pasti mahu log keluar daripada aplikasi?",
-        okText: "Log Keluar",
-        isDanger: true
-      });
-      if (!ok) return;
+    async function handleLogout(skipConfirm = false) {
+      if (!skipConfirm) {
+        const ok = await openConfirm({
+          title: "Log Keluar",
+          message: "Adakah anda pasti mahu log keluar daripada aplikasi?",
+          okText: "Log Keluar",
+          isDanger: true
+        });
+        if (!ok) return;
+      }
 
       clearUserSession();
       state.currentUser = null;
@@ -1010,7 +1193,124 @@
       document.getElementById("appShell").classList.remove("flex");
       document.getElementById("loginView").classList.remove("hidden");
       document.getElementById("loginPassword").value = "";
-      showToast("Anda telah log keluar.", "info");
+      if (!skipConfirm) showToast("Anda telah log keluar.", "info");
+    }
+
+    function applyRoleLayoutUI() {
+      if (!state.currentUser) return;
+      const role = getCurrentRole();
+      const clinicName = state.currentUser.klinik || "Daerah Jempol";
+      const districtWide = hasDistrictWideView();
+
+      // Kemas kini Header Atas
+      document.getElementById("headerUserName").textContent = state.currentUser.nama || state.currentUser.emel;
+      document.getElementById("headerUserClinic").textContent = clinicName;
+
+      const headerBadge = document.getElementById("headerRoleBadge");
+      if (role === "Admin") {
+        headerBadge.innerHTML = `<span class="sm:hidden">Penyelaras</span><span class="hidden sm:inline">Admin (Penyelaras Daerah)</span>`;
+        headerBadge.className = "text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-purple-400/25 text-purple-50 border border-purple-300/30 whitespace-nowrap";
+      } else if (role === "Ketua Unit") {
+        headerBadge.textContent = "Ketua Unit";
+        headerBadge.className = "text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-50 border border-amber-300/30 whitespace-nowrap";
+      } else {
+        headerBadge.textContent = "Staf";
+        headerBadge.className = "text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-white whitespace-nowrap";
+      }
+
+      // Kemas kini Banner Skop pada Dashboard
+      const scopeText = document.getElementById("scopeBannerText");
+      const scopePill = document.getElementById("scopeRolePill");
+      if (role === "Admin") {
+        scopeText.textContent = "Akses Penuh Seluruh Daerah Jempol";
+        scopePill.textContent = "Admin (Penyelaras Daerah)";
+        scopePill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200 shrink-0";
+      } else if (role === "Ketua Unit") {
+        scopeText.textContent = districtWide
+          ? "Pemantauan & Agihan Tugasan Seluruh Daerah"
+          : `Seliaan Unit & Tugasan: ${clinicName}`;
+        scopePill.textContent = "Ketua Unit";
+        scopePill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 shrink-0";
+      } else {
+        scopeText.textContent = `Senarai & Prestasi Tugasan Peribadi (${clinicName})`;
+        scopePill.textContent = "Staf";
+        scopePill.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 shrink-0";
+      }
+
+      // Navigasi Bawah mengikut 3 Peranan:
+      // Admin = 5 Tab, Ketua Unit = 4 Tab, Staf = 3 Tab
+      const adminOnlyBtns = document.querySelectorAll('[data-admin-only="true"]');
+      const supervisorOnlyBtns = document.querySelectorAll('[data-supervisor-only="true"]');
+      const navGrid = document.getElementById("bottomNavGrid");
+
+      if (role === "Admin") {
+        supervisorOnlyBtns.forEach((b) => b.classList.remove("hidden"));
+        adminOnlyBtns.forEach((b) => b.classList.remove("hidden"));
+        navGrid.className = "max-w-3xl mx-auto grid grid-cols-5 items-center";
+      } else if (role === "Ketua Unit") {
+        supervisorOnlyBtns.forEach((b) => b.classList.remove("hidden"));
+        adminOnlyBtns.forEach((b) => b.classList.add("hidden"));
+        navGrid.className = "max-w-3xl mx-auto grid grid-cols-4 items-center";
+      } else {
+        supervisorOnlyBtns.forEach((b) => b.classList.add("hidden"));
+        adminOnlyBtns.forEach((b) => b.classList.add("hidden"));
+        navGrid.className = "max-w-3xl mx-auto grid grid-cols-3 items-center";
+      }
+
+      // Konfigurasi Penapis Tugasan, Borang Cipta & Tajuk Seksyen
+      const filterStaff = document.getElementById("filterStaff");
+      const filterClinic = document.getElementById("filterClinic");
+      const roleFilter = document.getElementById("taskStaffRoleFilter");
+      const clinicFilter = document.getElementById("taskStaffClinicFilter");
+      const recipientGrid = document.getElementById("taskRecipientFilterGrid");
+
+      if (role === "Admin") {
+        filterStaff.classList.remove("hidden");
+        filterClinic.classList.remove("hidden");
+        document.querySelectorAll(".staff-sort-opt").forEach((el) => (el.disabled = false));
+        document.getElementById("searchTaskInput").placeholder = "Cari tajuk, staf, klinik, kategori...";
+        document.getElementById("statTotalSub").textContent = "Semua tugasan daerah";
+        document.getElementById("performanceHeadingText").textContent = "Prestasi Pasukan Daerah";
+
+        roleFilter.classList.remove("hidden");
+        clinicFilter.classList.remove("hidden");
+        recipientGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2";
+      } else if (role === "Ketua Unit") {
+        filterStaff.classList.remove("hidden");
+        document.querySelectorAll(".staff-sort-opt").forEach((el) => (el.disabled = false));
+
+        if (districtWide) {
+          filterClinic.classList.remove("hidden");
+          document.getElementById("searchTaskInput").placeholder = "Cari tajuk, staf, klinik, kategori...";
+          document.getElementById("statTotalSub").textContent = "Semua tugasan daerah";
+          document.getElementById("performanceHeadingText").textContent = "Prestasi Pasukan Daerah";
+
+          roleFilter.classList.remove("hidden");
+          clinicFilter.classList.remove("hidden");
+          recipientGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2";
+        } else {
+          filterClinic.value = "";
+          filterClinic.classList.add("hidden");
+          document.getElementById("searchTaskInput").placeholder = `Cari tajuk, staf ${clinicName}, kategori...`;
+          document.getElementById("statTotalSub").textContent = `Tugasan unit (${clinicName})`;
+          document.getElementById("performanceHeadingText").textContent = `Prestasi Unit (${clinicName})`;
+
+          roleFilter.value = "";
+          clinicFilter.value = "";
+          roleFilter.classList.add("hidden");
+          clinicFilter.classList.add("hidden");
+          recipientGrid.className = "grid grid-cols-1 gap-2";
+        }
+      } else {
+        filterStaff.value = "";
+        filterClinic.value = "";
+        filterStaff.classList.add("hidden");
+        filterClinic.classList.add("hidden");
+        document.querySelectorAll(".staff-sort-opt").forEach((el) => (el.disabled = true));
+        document.getElementById("searchTaskInput").placeholder = "Cari tajuk, kategori, huraian...";
+        document.getElementById("statTotalSub").textContent = "Tugasan saya";
+        document.getElementById("performanceHeadingText").textContent = "Prestasi Tugasan Saya";
+      }
     }
 
     function enterApp() {
@@ -1019,22 +1319,7 @@
       shell.classList.remove("hidden");
       shell.classList.add("flex");
 
-      // Kemaskini header
-      document.getElementById("headerUserName").textContent = state.currentUser.nama || state.currentUser.emel;
-      document.getElementById("headerUserClinic").textContent = state.currentUser.klinik || "Daerah";
-      document.getElementById("headerRoleBadge").textContent = isAdmin() ? "Admin" : "Staf";
-
-      // Konfigurasi tab berdasarkan peranan
-      const adminBtns = document.querySelectorAll('[data-admin-only="true"]');
-      const navGrid = document.getElementById("bottomNavGrid");
-      if (isAdmin()) {
-        adminBtns.forEach((b) => b.classList.remove("hidden"));
-        navGrid.className = "max-w-3xl mx-auto grid grid-cols-5 items-center";
-      } else {
-        adminBtns.forEach((b) => b.classList.add("hidden"));
-        navGrid.className = "max-w-3xl mx-auto grid grid-cols-3 items-center";
-      }
-
+      applyRoleLayoutUI();
       loadCachedData();
       renderAll();
       switchTab("dashboard");
@@ -1053,24 +1338,58 @@
           peranan: state.currentUser?.peranan || ""
         });
 
+        if (res && res.success === false && String(res.message || "").toLowerCase().includes("sesi")) {
+          showToast(res.message, "error");
+          await handleLogout(true);
+          return;
+        }
+
         let rawTasks = res?.tasks || res?.data?.tasks;
         let rawUsers = res?.users || res?.data?.users;
 
         // Fallback jika backend guna action berasingan getTasks & getUsers
         if ((!Array.isArray(rawTasks) || !Array.isArray(rawUsers)) && isUnknownAction(res)) {
           const [tasksRes, usersRes] = await Promise.all([
-            postToGAS({ action: "getTasks" }),
-            postToGAS({ action: "getUsers" })
+            postToGAS({ action: "getTasks", emel: state.currentUser?.emel || "" }),
+            postToGAS({ action: "getUsers", emel: state.currentUser?.emel || "" })
           ]);
           rawTasks = tasksRes?.tasks || tasksRes?.data || [];
           rawUsers = usersRes?.users || usersRes?.data || [];
         }
 
-        if (Array.isArray(rawTasks)) {
-          state.tasks = rawTasks.map(normalizeTask);
-        }
         if (Array.isArray(rawUsers)) {
           state.users = rawUsers.map(normalizeUser);
+          // Selaraskan sesi semasa jika peranan atau klinik pengguna berubah di pelayan
+          const prevRole = getCurrentRole();
+          const prevClinic = state.currentUser?.klinik || "";
+          const me = state.users.find(
+            (u) => u.id === state.currentUser?.id || u.emel.toLowerCase() === String(state.currentUser?.emel || "").toLowerCase()
+          );
+          if (me) {
+            state.currentUser = { ...state.currentUser, ...me };
+            saveUserSession(state.currentUser);
+            if (prevRole !== getCurrentRole() || prevClinic !== state.currentUser.klinik) {
+              applyRoleLayoutUI();
+            } else {
+              document.getElementById("headerUserName").textContent = state.currentUser.nama || state.currentUser.emel;
+              document.getElementById("headerUserClinic").textContent = state.currentUser.klinik || "Daerah Jempol";
+            }
+          }
+        }
+
+        if (Array.isArray(rawTasks)) {
+          let normalized = rawTasks.map(normalizeTask);
+          const myEmel = String(state.currentUser?.emel || "").trim().toLowerCase();
+
+          // Penapis keselamatan lapisan kedua mengikut 3 peranan
+          if (getCurrentRole() === "Staf") {
+            normalized = normalized.filter((t) => String(t.emelStaf || "").trim().toLowerCase() === myEmel);
+          } else if (isKetuaUnit() && !hasDistrictWideView()) {
+            normalized = normalized.filter(
+              (t) => isSameClinicAsCurrentUser(t.klinik) || String(t.emelStaf || "").trim().toLowerCase() === myEmel
+            );
+          }
+          state.tasks = normalized;
         }
 
         saveCachedData();
@@ -1085,7 +1404,10 @@
 
     // ==================== NAVIGASI TAB ====================
     function switchTab(tabName) {
-      if ((tabName === "cipta" || tabName === "staf") && !isAdmin()) {
+      if (tabName === "staf" && !isAdmin()) {
+        tabName = "dashboard";
+      }
+      if (tabName === "cipta" && !isSupervisor()) {
         tabName = "dashboard";
       }
 
@@ -1094,12 +1416,20 @@
       const targetPanel = document.getElementById(`tab-${tabName}`);
       if (targetPanel) targetPanel.classList.remove("hidden");
 
+      const clinicLabel = state.currentUser?.klinik || "Unit";
+      let tugasanTitle = "Senarai Tugasan Saya";
+      if (isAdmin() || hasDistrictWideView()) {
+        tugasanTitle = "Senarai Tugasan Daerah";
+      } else if (isKetuaUnit()) {
+        tugasanTitle = `Tugasan Unit (${clinicLabel})`;
+      }
+
       const titles = {
         dashboard: "Dashboard",
-        tugasan: "Senarai Tugasan",
+        tugasan: tugasanTitle,
         cipta: state.editingTaskId ? "Edit Tugasan" : "Cipta Tugasan",
         prestasi: "Prestasi & Kalendar",
-        staf: "Pengurusan Staf"
+        staf: "Pengurusan Akaun"
       };
       document.getElementById("headerTitle").textContent = titles[tabName] || "Sistem Tugasan";
 
@@ -1122,14 +1452,18 @@
     // ==================== RENDER KESELURUHAN ====================
     function renderAll() {
       populateFilterDropdowns();
-      populateTaskStaffDropdown();
-      populateTaskStaffClinicFilter();
-      renderTaskStaffCheckboxes();
+      if (isSupervisor()) {
+        populateTaskStaffDropdown();
+        populateTaskStaffClinicFilter();
+        renderTaskStaffCheckboxes();
+      }
+      if (isAdmin()) {
+        renderUsersList();
+      }
       renderDashboard();
       renderTasksList();
       renderPerformance();
       renderCalendar();
-      if (isAdmin()) renderUsersList();
     }
 
     // ==================== A) DASHBOARD ====================
@@ -1254,28 +1588,35 @@
 
       const staffSet = new Set();
       const clinicSet = new Set();
-      state.users.forEach((u) => {
-        if (u.nama) staffSet.add(u.nama);
-        if (u.klinik) clinicSet.add(u.klinik);
-      });
+
+      state.users
+        .filter((u) => normalizeRole(u.peranan) !== "Admin")
+        .forEach((u) => {
+          if (hasDistrictWideView() || isSameClinicAsCurrentUser(u.klinik)) {
+            if (u.nama) staffSet.add(u.nama);
+            if (u.klinik) clinicSet.add(u.klinik);
+          }
+        });
+
       state.tasks.forEach((t) => {
         if (t.namaStaf) staffSet.add(t.namaStaf);
         if (t.klinik) clinicSet.add(t.klinik);
       });
 
-      staffSelect.innerHTML = `<option value="">Semua Staf</option>` +
+      const allStaffLabel = isKetuaUnit() && !hasDistrictWideView() ? "Semua Staf Unit" : "Semua Staf";
+      staffSelect.innerHTML = `<option value="">${allStaffLabel}</option>` +
         Array.from(staffSet).sort().map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       clinicSelect.innerHTML = `<option value="">Semua Klinik</option>` +
         Array.from(clinicSet).sort().map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 
-      staffSelect.value = prevStaff;
-      clinicSelect.value = prevClinic;
+      if (Array.from(staffSet).includes(prevStaff)) staffSelect.value = prevStaff;
+      if (Array.from(clinicSet).includes(prevClinic)) clinicSelect.value = prevClinic;
     }
 
     function getFilteredAndSortedTasks() {
       const q = document.getElementById("searchTaskInput").value.trim().toLowerCase();
-      const staffFilter = document.getElementById("filterStaff").value;
-      const clinicFilter = document.getElementById("filterClinic").value;
+      const staffFilter = isSupervisor() ? document.getElementById("filterStaff").value : "";
+      const clinicFilter = hasDistrictWideView() ? document.getElementById("filterClinic").value : "";
       const statusFilter = document.getElementById("filterStatus").value;
       const sortMode = document.getElementById("sortTasks").value;
 
@@ -1339,9 +1680,19 @@
         const overdueDays = getOverdueDays(t);
         const isOverdue = overdueDays > 0;
         const isCompleted = t.status === "Completed";
+        const canEditStatus = canModifyTaskStatus(t);
+        const canManage = canManageTaskRecord(t);
+        const mine = isOwnTask(t);
+        const safeId = escapeJsAttr(t.id);
         const cardStyle = isOverdue
           ? "border-2 border-red-500 bg-red-50/75 shadow-sm shadow-red-500/10"
-          : "border border-slate-200/90 bg-white shadow-xs";
+          : "border border-slate-200/90 bg-white shadow-sm";
+
+        // Cari peranan pemilik kad (jika dalam senarai users)
+        const ownerUser = state.users.find(
+          (u) => u.emel.toLowerCase() === String(t.emelStaf || "").trim().toLowerCase()
+        );
+        const ownerRole = ownerUser ? normalizeRole(ownerUser.peranan) : "";
 
         return `
           <article class="rounded-2xl p-4 ${cardStyle} transition">
@@ -1353,6 +1704,11 @@
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioColors[t.keutamaan] || prioColors.Sederhana}">
                   ${escapeHtml(t.keutamaan)}
                 </span>
+                ${isSupervisor() && mine ? `
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+                    Tugasan Saya
+                  </span>
+                ` : ""}
                 ${isOverdue ? `
                   <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
                     <i class="fa-solid fa-triangle-exclamation mr-1"></i>Lewat ${overdueDays} hari
@@ -1360,19 +1716,19 @@
                 ` : ""}
               </div>
 
-              ${isAdmin() ? `
+              ${canManage ? `
                 <div class="flex items-center gap-1 shrink-0">
                   ${!isCompleted ? `
-                    <button type="button" onclick="sendReminder('${escapeHtml(t.id)}')" title="Hantar Peringatan"
+                    <button type="button" onclick="sendReminder('${safeId}')" title="Hantar Peringatan"
                       class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 active:bg-amber-200 flex items-center justify-center">
                       <i class="fa-solid fa-bell text-xs"></i>
                     </button>
                   ` : ""}
-                  <button type="button" onclick="startEditTask('${escapeHtml(t.id)}')" title="Edit Tugasan"
+                  <button type="button" onclick="startEditTask('${safeId}')" title="Edit Tugasan"
                     class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 active:bg-slate-200 flex items-center justify-center">
                     <i class="fa-solid fa-pen text-xs"></i>
                   </button>
-                  <button type="button" onclick="confirmDeleteTask('${escapeHtml(t.id)}')" title="Padam Tugasan"
+                  <button type="button" onclick="confirmDeleteTask('${safeId}')" title="Padam Tugasan"
                     class="w-8 h-8 rounded-xl bg-red-100 text-red-600 active:bg-red-200 flex items-center justify-center">
                     <i class="fa-solid fa-trash text-xs"></i>
                   </button>
@@ -1384,9 +1740,10 @@
             ${t.huraian ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHtml(t.huraian)}</p>` : ""}
 
             <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-200/70 text-[11px] text-slate-600">
-              <div class="truncate">
-                <i class="fa-solid fa-user-nurse text-primary-600 mr-1"></i>
-                <span class="font-semibold">${escapeHtml(t.namaStaf || "-")}</span>
+              <div class="truncate flex items-center gap-1">
+                <i class="fa-solid fa-user-nurse text-primary-600 shrink-0"></i>
+                <span class="font-semibold truncate">${escapeHtml(t.namaStaf || "-")}</span>
+                ${ownerRole === "Ketua Unit" ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 shrink-0">KU</span>` : ""}
               </div>
               <div class="truncate">
                 <i class="fa-solid fa-hospital text-primary-600 mr-1"></i>
@@ -1404,12 +1761,18 @@
 
             <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
               <div class="flex-1 max-w-[190px]">
-                <select onchange="updateTaskStatus('${escapeHtml(t.id)}', this.value)"
-                  class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold outline-none ${statusColors[t.status] || statusColors.Pending}">
-                  <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
-                  <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
-                  <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
-                </select>
+                ${canEditStatus ? `
+                  <select onchange="updateTaskStatus('${safeId}', this.value)"
+                    class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold outline-none ${statusColors[t.status] || statusColors.Pending}">
+                    <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+                    <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                    <option value="Completed" ${t.status === "Completed" ? "selected" : ""}>Completed</option>
+                  </select>
+                ` : `
+                  <span class="inline-block px-3 py-1.5 rounded-xl border text-xs font-bold ${statusColors[t.status] || statusColors.Pending}">
+                    ${escapeHtml(t.status)}
+                  </span>
+                `}
               </div>
 
               ${t.pautanFail ? `
@@ -1428,6 +1791,12 @@
     async function updateTaskStatus(taskId, newStatus) {
       const task = state.tasks.find((t) => t.id === taskId);
       if (!task) return;
+
+      if (!canModifyTaskStatus(task)) {
+        showToast("Anda tidak mempunyai kebenaran mengemaskini tugasan ini.", "error");
+        renderTasksList();
+        return;
+      }
 
       const oldStatus = task.status;
       showLoading("Mengemaskini status...");
@@ -1464,7 +1833,7 @@
 
     async function sendReminder(taskId) {
       const task = state.tasks.find((t) => t.id === taskId);
-      if (!task) return;
+      if (!task || !canManageTaskRecord(task)) return;
 
       showLoading("Menghantar peringatan kepada staf...");
       try {
@@ -1501,11 +1870,11 @@
 
     async function confirmDeleteTask(taskId) {
       const task = state.tasks.find((t) => t.id === taskId);
-      if (!task) return;
+      if (!task || !canManageTaskRecord(task)) return;
 
       const ok = await openConfirm({
         title: "Padam Tugasan",
-        message: `Adakah anda pasti mahu memadam tugasan "${task.tajuk}"?`,
+        message: `Adakah anda pasti mahu memadam tugasan "${task.tajuk}" (${task.namaStaf})?`,
         okText: "Padam",
         isDanger: true
       });
@@ -1535,14 +1904,39 @@
     }
 
     // ==================== C) + CIPTA / EDIT TUGASAN ====================
-    function populateTaskStaffDropdown() {
-      const select = document.getElementById("taskStaffSelect");
-      const currentVal = select.value;
+    function getDefaultCreateSubtitle() {
+      if (isAdmin()) {
+        return "Agihkan tugasan kepada Ketua Unit atau Juru X-Ray daerah";
+      }
+      if (isKetuaUnit()) {
+        return hasDistrictWideView()
+          ? "Agihkan tugasan kepada Juru X-Ray di seluruh daerah"
+          : `Agihkan tugasan kepada Juru X-Ray di ${state.currentUser?.klinik || "unit anda"}`;
+      }
+      return "";
+    }
 
-      select.innerHTML = `<option value="">-- Pilih Juru X-Ray --</option>` +
-        state.users.map((u) =>
+    function populateTaskStaffDropdown(includeOwnerEmail = "") {
+      const select = document.getElementById("taskStaffSelect");
+      const currentVal = includeOwnerEmail || select.value;
+      const ownerLower = String(includeOwnerEmail || "").trim().toLowerCase();
+
+      const allowedPool = getAssignableUsers();
+      const extraOwner = ownerLower
+        ? state.users.filter(
+            (u) =>
+              u.emel.toLowerCase() === ownerLower &&
+              !allowedPool.some((p) => p.emel.toLowerCase() === ownerLower) &&
+              (isAdmin() || hasDistrictWideView() || isSameClinicAsCurrentUser(u.klinik))
+          )
+        : [];
+
+      const assignableUsers = [...allowedPool, ...extraOwner];
+
+      select.innerHTML = `<option value="">-- Pilih Penerima --</option>` +
+        assignableUsers.map((u) =>
           `<option value="${escapeHtml(u.emel)}" data-nama="${escapeHtml(u.nama)}" data-klinik="${escapeHtml(u.klinik)}">
-            ${escapeHtml(u.nama)} (${escapeHtml(u.klinik || "Tiada Klinik")})
+            ${escapeHtml(u.nama)} [${escapeHtml(normalizeRole(u.peranan))}] (${escapeHtml(u.klinik || "Tiada Klinik")})
           </option>`
         ).join("");
 
@@ -1553,7 +1947,8 @@
       const clinicFilter = document.getElementById("taskStaffClinicFilter");
       if (!clinicFilter) return;
       const prevVal = clinicFilter.value;
-      const clinics = Array.from(new Set(state.users.map((u) => u.klinik).filter(Boolean))).sort();
+      const assignable = getAssignableUsers();
+      const clinics = Array.from(new Set(assignable.map((u) => u.klinik).filter(Boolean))).sort();
 
       clinicFilter.innerHTML = `<option value="">Semua Klinik</option>` +
         clinics.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -1565,12 +1960,14 @@
 
     function getFilteredStaffForCheckbox() {
       const query = (document.getElementById("taskStaffSearch")?.value || "").trim().toLowerCase();
+      const roleFilter = document.getElementById("taskStaffRoleFilter")?.value || "";
       const clinic = document.getElementById("taskStaffClinicFilter")?.value || "";
 
-      return state.users.filter((u) => {
+      return getAssignableUsers().filter((u) => {
+        if (roleFilter && normalizeRole(u.peranan) !== roleFilter) return false;
         if (clinic && u.klinik !== clinic) return false;
         if (query) {
-          const hay = `${u.nama} ${u.emel} ${u.klinik}`.toLowerCase();
+          const hay = `${u.nama} ${u.emel} ${u.klinik} ${u.peranan}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -1580,46 +1977,59 @@
     function updateSelectedStaffCount() {
       const countEl = document.getElementById("selectedStaffCount");
       if (!countEl) return;
-      const validKeys = new Set(state.users.map((u) => u.emel || u.id).filter(Boolean));
+      const validKeys = new Set(getAssignableUsers().map((u) => u.emel || u.id).filter(Boolean));
       let count = 0;
       state.selectedStaffEmails.forEach((key) => {
         if (validKeys.has(key)) count++;
       });
-      countEl.textContent = `${count} staf dipilih`;
+      countEl.textContent = `${count} dipilih`;
     }
 
     function renderTaskStaffCheckboxes() {
       const container = document.getElementById("taskStaffCheckboxList");
       if (!container) return;
 
+      const allAssignable = getAssignableUsers();
       const filteredUsers = getFilteredStaffForCheckbox();
       updateSelectedStaffCount();
 
-      if (state.users.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada senarai staf tersedia.</p>`;
+      if (allAssignable.length === 0) {
+        const emptyMsg = isAdmin()
+          ? "Tiada akaun Ketua Unit atau Staf didaftarkan lagi. Sila tambah di tab Akaun."
+          : `Tiada akaun Staf di bawah seliaan ${state.currentUser?.klinik || "unit anda"} lagi.`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${escapeHtml(emptyMsg)}</p>`;
         return;
       }
 
       if (filteredUsers.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada staf sepadan dengan penapis.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada penerima sepadan dengan penapis.</p>`;
         return;
       }
 
       container.innerHTML = filteredUsers.map((u) => {
         const key = u.emel || u.id;
+        const safeKey = escapeJsAttr(key);
         const isChecked = state.selectedStaffEmails.has(key);
+        const uRole = normalizeRole(u.peranan);
+        const roleBadge = uRole === "Ketua Unit"
+          ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Ketua Unit</span>`
+          : `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Staf</span>`;
+
         return `
           <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${isChecked ? "bg-primary-50/90 border-primary-400" : "bg-white border-slate-200 hover:bg-slate-50"}">
             <div class="flex items-center gap-2.5 min-w-0">
               <input type="checkbox" value="${escapeHtml(key)}" ${isChecked ? "checked" : ""}
-                onchange="toggleStaffCheckbox('${escapeHtml(key)}', this.checked)"
+                onchange="toggleStaffCheckbox('${safeKey}', this.checked)"
                 class="w-4 h-4 rounded border-slate-300 text-primary-700 accent-teal-700 shrink-0" />
               <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u.nama)}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u.nama)}</p>
+                  ${roleBadge}
+                </div>
                 <p class="text-[11px] text-slate-400 truncate">${escapeHtml(u.emel)}</p>
               </div>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 shrink-0">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 shrink-0">
               ${escapeHtml(u.klinik || "Tiada Klinik")}
             </span>
           </label>
@@ -1670,10 +2080,11 @@
       document.getElementById("taskEmel").value = "";
       document.getElementById("taskKlinik").value = "";
       document.getElementById("taskStaffSearch").value = "";
+      document.getElementById("taskStaffRoleFilter").value = "";
       document.getElementById("taskStaffClinicFilter").value = "";
 
       document.getElementById("taskFormTitle").textContent = "Cipta Tugasan Baru";
-      document.getElementById("taskFormSubtitle").textContent = "Agihkan tugasan kepada seorang atau lebih Juru X-Ray daerah";
+      document.getElementById("taskFormSubtitle").textContent = getDefaultCreateSubtitle();
       document.getElementById("taskSubmitLabel").textContent = "Simpan & Hantar Tugasan";
       document.getElementById("cancelEditTaskBtn").classList.add("hidden");
       document.getElementById("taskEditStatusWrap").classList.add("hidden");
@@ -1690,7 +2101,7 @@
 
     function startEditTask(taskId) {
       const task = state.tasks.find((t) => t.id === taskId);
-      if (!task) return;
+      if (!task || !canManageTaskRecord(task)) return;
 
       state.editingTaskId = task.id;
       document.getElementById("taskFormId").value = task.id;
@@ -1699,15 +2110,20 @@
       document.getElementById("taskKategori").value = task.kategori;
       document.getElementById("taskKeutamaan").value = task.keutamaan;
 
-      // Mod Edit: Papar dropdown tunggal (1 staf pemilik kad sahaja), sembunyi checkbox pukal
+      // Mod Edit: Papar dropdown tunggal (1 pemilik kad sahaja), sembunyi checkbox pukal
       document.getElementById("taskMultiStaffWrap").classList.add("hidden");
       document.getElementById("taskSingleStaffWrap").classList.remove("hidden");
+
+      populateTaskStaffDropdown(task.emelStaf);
       const staffSelect = document.getElementById("taskStaffSelect");
       staffSelect.required = true;
       staffSelect.value = task.emelStaf;
       if (!staffSelect.value) {
         const matched = state.users.find((u) => u.nama === task.namaStaf);
-        if (matched) staffSelect.value = matched.emel;
+        if (matched) {
+          populateTaskStaffDropdown(matched.emel);
+          staffSelect.value = matched.emel;
+        }
       }
 
       document.getElementById("taskEmel").value = task.emelStaf;
@@ -1728,6 +2144,8 @@
 
     async function handleTaskFormSubmit(e) {
       e.preventDefault();
+      if (!isSupervisor()) return;
+
       const isEdit = Boolean(state.editingTaskId);
 
       const tajuk = document.getElementById("taskTajuk").value.trim();
@@ -1764,7 +2182,7 @@
       if (isEdit) {
         const staffSelect = document.getElementById("taskStaffSelect");
         const selectedOption = staffSelect.options[staffSelect.selectedIndex];
-        const namaStaf = selectedOption?.dataset?.nama || selectedOption?.textContent?.split(" (")[0] || "";
+        const namaStaf = selectedOption?.dataset?.nama || selectedOption?.textContent?.split(" [")[0]?.trim() || "";
         const emelStaf = document.getElementById("taskEmel").value.trim() || staffSelect.value;
         const klinik = document.getElementById("taskKlinik").value.trim();
 
@@ -1777,7 +2195,7 @@
         payload.klinik = klinik;
         payload.Klinik = klinik;
       } else {
-        const selectedStaff = state.users
+        const selectedStaff = getAssignableUsers()
           .filter((u) => state.selectedStaffEmails.has(u.emel || u.id))
           .map((u) => ({
             Nama: u.nama,
@@ -1789,7 +2207,7 @@
           }));
 
         if (selectedStaff.length === 0) {
-          showToast("Sila tandakan sekurang-kurangnya seorang staf.", "error");
+          showToast("Sila tandakan sekurang-kurangnya seorang penerima tugasan.", "error");
           return;
         }
 
@@ -1801,7 +2219,7 @@
       showLoading(
         isEdit
           ? "Mengemaskini tugasan..."
-          : `Menyimpan tugasan untuk ${selectedStaffCount} staf...`
+          : `Menyimpan tugasan untuk ${selectedStaffCount} penerima...`
       );
 
       try {
@@ -1821,7 +2239,7 @@
         showToast(
           res?.message || (isEdit
             ? "Tugasan berjaya dikemaskini!"
-            : `Tugasan berjaya dicipta untuk ${selectedStaffCount} staf!`),
+            : `Tugasan berjaya diagihkan kepada ${selectedStaffCount} penerima!`),
           "success"
         );
       } catch (err) {
@@ -1834,17 +2252,60 @@
     // ==================== D) PRESTASI & KALENDAR ====================
     function renderPerformance() {
       const staffMap = new Map();
+      const role = getCurrentRole();
 
-      state.users.forEach((u) => {
-        if (u.nama) {
-          staffMap.set(u.nama, { nama: u.nama, klinik: u.klinik, total: 0, completed: 0, overdue: 0 });
-        }
-      });
+      if (role === "Admin" || (role === "Ketua Unit" && hasDistrictWideView())) {
+        state.users
+          .filter((u) => normalizeRole(u.peranan) !== "Admin")
+          .forEach((u) => {
+            if (u.nama) {
+              staffMap.set(u.nama, {
+                nama: u.nama,
+                klinik: u.klinik,
+                peranan: normalizeRole(u.peranan),
+                total: 0,
+                completed: 0,
+                overdue: 0
+              });
+            }
+          });
+      } else if (role === "Ketua Unit") {
+        state.users
+          .filter((u) => normalizeRole(u.peranan) !== "Admin" && isSameClinicAsCurrentUser(u.klinik))
+          .forEach((u) => {
+            if (u.nama) {
+              staffMap.set(u.nama, {
+                nama: u.nama,
+                klinik: u.klinik,
+                peranan: normalizeRole(u.peranan),
+                total: 0,
+                completed: 0,
+                overdue: 0
+              });
+            }
+          });
+      } else if (state.currentUser?.nama) {
+        staffMap.set(state.currentUser.nama, {
+          nama: state.currentUser.nama,
+          klinik: state.currentUser.klinik,
+          peranan: "Staf",
+          total: 0,
+          completed: 0,
+          overdue: 0
+        });
+      }
 
       state.tasks.forEach((t) => {
         const key = t.namaStaf || "Tidak Ditetapkan";
         if (!staffMap.has(key)) {
-          staffMap.set(key, { nama: key, klinik: t.klinik, total: 0, completed: 0, overdue: 0 });
+          staffMap.set(key, {
+            nama: key,
+            klinik: t.klinik,
+            peranan: "",
+            total: 0,
+            completed: 0,
+            overdue: 0
+          });
         }
         const entry = staffMap.get(key);
         entry.total += 1;
@@ -1866,15 +2327,23 @@
 
       container.innerHTML = list.map((s) => {
         const pct = s.total > 0 ? Math.round((s.completed / s.total) * 100) : 0;
-        let barColor = "bg-emerald-500";
-        if (pct < 50) barColor = "bg-red-500";
-        else if (pct < 80) barColor = "bg-amber-500";
+        let barColor = "bg-slate-300";
+        if (s.total > 0) {
+          if (pct < 50) barColor = "bg-red-500";
+          else if (pct < 80) barColor = "bg-amber-500";
+          else barColor = "bg-emerald-500";
+        }
+
+        const kuBadge = isSupervisor() && s.peranan === "Ketua Unit"
+          ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 ml-1">Ketua Unit</span>`
+          : "";
 
         return `
           <div>
-            <div class="flex items-center justify-between text-xs mb-1">
-              <div class="min-w-0">
+            <div class="flex items-center justify-between text-xs mb-1 gap-2">
+              <div class="min-w-0 truncate">
                 <span class="font-bold text-slate-800">${escapeHtml(s.nama)}</span>
+                ${kuBadge}
                 <span class="text-[11px] text-slate-400 ml-1">(${escapeHtml(s.klinik || "-")})</span>
               </div>
               <div class="shrink-0 font-bold text-slate-700">
@@ -1999,36 +2468,71 @@
       }).join("");
     }
 
-    // ==================== E) STAF (KHUSUS ADMIN) ====================
+    // ==================== E) AKAUN PENGGUNA (KHUSUS ADMIN - PENYELARAS DAERAH) ====================
+    function toggleKetuaUnitHint() {
+      const val = document.getElementById("userPeranan").value;
+      const hint = document.getElementById("ketuaUnitScopeHint");
+      hint.classList.toggle("hidden", normalizeRole(val) !== "Ketua Unit");
+    }
+
     function renderUsersList() {
       const container = document.getElementById("usersList");
-      document.getElementById("staffTotalBadge").textContent = `${state.users.length} Staf`;
+      const breakdownEl = document.getElementById("roleBreakdownBadges");
+
+      const adminCount = state.users.filter((u) => normalizeRole(u.peranan) === "Admin").length;
+      const kuCount = state.users.filter((u) => normalizeRole(u.peranan) === "Ketua Unit").length;
+      const stafCount = state.users.filter((u) => normalizeRole(u.peranan) === "Staf").length;
+
+      document.getElementById("staffTotalBadge").textContent = `${state.users.length} Akaun`;
+      breakdownEl.innerHTML = `
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">${adminCount} Penyelaras Daerah</span>
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">${kuCount} Ketua Unit</span>
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">${stafCount} Staf</span>
+      `;
 
       if (state.users.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada rekod staf.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada rekod pengguna.</p>`;
         return;
       }
 
-      container.innerHTML = state.users.map((u) => {
-        const isUserAdmin = String(u.peranan).toLowerCase().includes("admin");
+      // Susun mengikut hierarki: Admin -> Ketua Unit -> Staf, kemudian Nama A-Z
+      const roleOrder = { "Admin": 1, "Ketua Unit": 2, "Staf": 3 };
+      const sortedUsers = [...state.users].sort((a, b) => {
+        const rA = roleOrder[normalizeRole(a.peranan)] || 3;
+        const rB = roleOrder[normalizeRole(b.peranan)] || 3;
+        if (rA !== rB) return rA - rB;
+        return a.nama.localeCompare(b.nama);
+      });
+
+      container.innerHTML = sortedUsers.map((u) => {
+        const uRole = normalizeRole(u.peranan);
+        const roleLabel = getRoleDisplayLabel(uRole);
+        const badgeClass = getRoleBadgeClasses(uRole);
+        const safeId = escapeJsAttr(u.id);
+        const scopeNote = uRole === "Ketua Unit"
+          ? (isDistrictScopeClinic(u.klinik) ? " • Skop Daerah" : ` • Skop ${u.klinik || "Unit"}`)
+          : "";
+
         return `
           <div class="p-3 rounded-xl border border-slate-200/80 bg-slate-50 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(u.nama)}</p>
-                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${isUserAdmin ? "bg-purple-100 text-purple-700" : "bg-primary-100 text-primary-700"}">
-                  ${escapeHtml(u.peranan)}
+                <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${badgeClass}">
+                  ${escapeHtml(roleLabel)}
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(u.emel)}</p>
-              <p class="text-[11px] text-slate-500 truncate"><i class="fa-solid fa-hospital text-[10px] mr-1"></i>${escapeHtml(u.klinik || "-")}</p>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.emel)}</p>
+              <p class="text-[11px] text-slate-500 truncate">
+                <i class="fa-solid fa-hospital text-[10px] mr-1"></i>${escapeHtml(u.klinik || "-")}${escapeHtml(scopeNote)}
+              </p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="startEditUser('${escapeHtml(u.id)}')"
+              <button type="button" onclick="startEditUser('${safeId}')"
                 class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 active:bg-slate-100 flex items-center justify-center">
                 <i class="fa-solid fa-pen text-xs"></i>
               </button>
-              <button type="button" onclick="confirmDeleteUser('${escapeHtml(u.id)}')"
+              <button type="button" onclick="confirmDeleteUser('${safeId}')"
                 class="w-8 h-8 rounded-xl bg-red-50 border border-red-200 text-red-600 active:bg-red-100 flex items-center justify-center">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
@@ -2042,11 +2546,12 @@
       state.editingUserId = null;
       document.getElementById("userForm").reset();
       document.getElementById("userFormId").value = "";
-      document.getElementById("userFormTitle").textContent = "Tambah Akaun Staf";
-      document.getElementById("userSubmitLabel").textContent = "Simpan Akaun Staf";
+      document.getElementById("userFormTitle").textContent = "Tambah Akaun Pengguna";
+      document.getElementById("userSubmitLabel").textContent = "Simpan Akaun Pengguna";
       document.getElementById("cancelEditUserBtn").classList.add("hidden");
       document.getElementById("userPassword").required = true;
       document.getElementById("passwordReqHint").textContent = "*";
+      toggleKetuaUnitHint();
     }
 
     function startEditUser(userId) {
@@ -2058,21 +2563,26 @@
       document.getElementById("userNama").value = user.nama;
       document.getElementById("userEmel").value = user.emel;
       document.getElementById("userKlinik").value = user.klinik;
-      document.getElementById("userPeranan").value = String(user.peranan).toLowerCase().includes("admin") ? "Admin" : "Staf";
-      document.getElementById("userPassword").value = user.kataLaluan || "";
+      document.getElementById("userPeranan").value = normalizeRole(user.peranan);
+      document.getElementById("userPassword").value = "";
       document.getElementById("userPassword").required = false;
       document.getElementById("passwordReqHint").textContent = "(Kosongkan jika kekal)";
 
-      document.getElementById("userFormTitle").textContent = "Kemaskini Akaun Staf";
-      document.getElementById("userSubmitLabel").textContent = "Kemaskini Staf";
+      document.getElementById("userFormTitle").textContent = "Kemaskini Akaun Pengguna";
+      document.getElementById("userSubmitLabel").textContent = "Kemaskini Akaun";
       document.getElementById("cancelEditUserBtn").classList.remove("hidden");
+      toggleKetuaUnitHint();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     async function handleUserFormSubmit(e) {
       e.preventDefault();
+      if (!isAdmin()) return;
+
       const isEdit = Boolean(state.editingUserId);
       const password = document.getElementById("userPassword").value;
+      const selectedRole = normalizeRole(document.getElementById("userPeranan").value);
+      const isEditingSelf = isEdit && state.editingUserId === state.currentUser?.id;
 
       const payload = {
         id: state.editingUserId || "",
@@ -2084,15 +2594,15 @@
         email: document.getElementById("userEmel").value.trim(),
         klinik: document.getElementById("userKlinik").value.trim(),
         Klinik: document.getElementById("userKlinik").value.trim(),
-        peranan: document.getElementById("userPeranan").value,
-        Peranan: document.getElementById("userPeranan").value,
-        role: document.getElementById("userPeranan").value,
+        peranan: selectedRole,
+        Peranan: selectedRole,
+        role: selectedRole,
         kataLaluan: password,
         KataLaluan: password,
         password: password
       };
 
-      showLoading(isEdit ? "Mengemaskini akaun staf..." : "Mendaftar akaun staf...");
+      showLoading(isEdit ? "Mengemaskini akaun..." : "Mendaftar akaun baharu...");
       try {
         const res = await callAPI(
           isEdit ? "updateUser" : "createUser",
@@ -2101,37 +2611,47 @@
         );
 
         if (!isApiSuccess(res)) {
-          throw new Error(res?.message || res?.error || "Gagal menyimpan akaun staf.");
+          throw new Error(res?.message || res?.error || "Gagal menyimpan akaun pengguna.");
+        }
+
+        if (isEditingSelf && payload.emel) {
+          state.currentUser.emel = payload.emel;
+          state.currentUser.nama = payload.nama;
+          state.currentUser.klinik = payload.klinik;
+          state.currentUser.peranan = selectedRole;
+          saveUserSession(state.currentUser);
+          applyRoleLayoutUI();
         }
 
         await fetchAllData(true);
         resetUserForm();
-        showToast(isEdit ? "Akaun staf dikemaskini!" : "Akaun staf berjaya ditambah!", "success");
+        showToast(isEdit ? "Akaun berjaya dikemaskini!" : "Akaun baharu berjaya ditambah!", "success");
       } catch (err) {
-        showToast(err.message || "Ralat menyimpan akaun staf.", "error");
+        showToast(err.message || "Ralat menyimpan akaun pengguna.", "error");
       } finally {
         hideLoading();
       }
     }
 
     async function confirmDeleteUser(userId) {
+      if (!isAdmin()) return;
       const user = state.users.find((u) => u.id === userId || u.emel === userId);
       if (!user) return;
 
-      if (user.emel === state.currentUser.emel) {
+      if (user.emel.toLowerCase() === String(state.currentUser?.emel || "").toLowerCase()) {
         showToast("Anda tidak boleh memadam akaun sendiri.", "error");
         return;
       }
 
       const ok = await openConfirm({
-        title: "Padam Akaun Staf",
-        message: `Adakah anda pasti mahu memadam akaun "${user.nama}" (${user.emel})?`,
-        okText: "Padam Staf",
+        title: "Padam Akaun Pengguna",
+        message: `Adakah anda pasti mahu memadam akaun "${user.nama}" (${getRoleDisplayLabel(user.peranan)} - ${user.emel})?`,
+        okText: "Padam Akaun",
         isDanger: true
       });
       if (!ok) return;
 
-      showLoading("Memadam akaun staf...");
+      showLoading("Memadam akaun pengguna...");
       try {
         const res = await callAPI("deleteUser", {
           id: user.id,
@@ -2142,15 +2662,15 @@
         });
 
         if (!isApiSuccess(res)) {
-          throw new Error(res?.message || res?.error || "Gagal memadam akaun staf.");
+          throw new Error(res?.message || res?.error || "Gagal memadam akaun.");
         }
 
         state.users = state.users.filter((u) => u.id !== user.id);
         saveCachedData();
         renderAll();
-        showToast("Akaun staf berjaya dipadam.", "success");
+        showToast("Akaun pengguna berjaya dipadam.", "success");
       } catch (err) {
-        showToast(err.message || "Ralat memadam staf.", "error");
+        showToast(err.message || "Ralat memadam akaun.", "error");
       } finally {
         hideLoading();
       }
@@ -2180,7 +2700,7 @@
 
       // Borang login & butang header
       document.getElementById("loginForm").addEventListener("submit", handleLogin);
-      document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+      document.getElementById("logoutBtn").addEventListener("click", () => handleLogout(false));
       document.getElementById("refreshBtn").addEventListener("click", () => fetchAllData(false));
 
       // Navigasi tab bawah
@@ -2212,6 +2732,7 @@
       // Borang tugasan (Mod Cipta Checkbox & Mod Edit Dropdown)
       document.getElementById("taskStaffSelect").addEventListener("change", handleStaffSelectChange);
       document.getElementById("taskStaffSearch").addEventListener("input", renderTaskStaffCheckboxes);
+      document.getElementById("taskStaffRoleFilter").addEventListener("change", renderTaskStaffCheckboxes);
       document.getElementById("taskStaffClinicFilter").addEventListener("change", renderTaskStaffCheckboxes);
       document.getElementById("selectAllStaffBtn").addEventListener("click", selectAllVisibleStaff);
       document.getElementById("clearAllStaffBtn").addEventListener("click", clearAllSelectedStaff);
@@ -2247,7 +2768,8 @@
         renderCalendar();
       });
 
-      // Borang staf
+      // Borang akaun pengguna
+      document.getElementById("userPeranan").addEventListener("change", toggleKetuaUnitHint);
       document.getElementById("userForm").addEventListener("submit", handleUserFormSubmit);
       document.getElementById("cancelEditUserBtn").addEventListener("click", resetUserForm);
 
@@ -2266,4 +2788,3 @@
   </script>
 </body>
 </html>
-```
