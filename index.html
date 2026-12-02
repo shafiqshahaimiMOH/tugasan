@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -356,7 +357,7 @@
           <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
               <h2 id="taskFormTitle" class="text-base font-extrabold text-slate-800">Cipta Tugasan Baru</h2>
-              <p class="text-xs text-slate-500">Agihkan tugasan kepada Juru X-Ray daerah</p>
+              <p id="taskFormSubtitle" class="text-xs text-slate-500">Agihkan tugasan kepada seorang atau lebih Juru X-Ray daerah</p>
             </div>
             <button id="cancelEditTaskBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">
               Batal Edit
@@ -400,23 +401,70 @@
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Staf (Dari Senarai Users) *</label>
-              <select id="taskStaffSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-primary-600 outline-none">
-                <option value="">-- Pilih Juru X-Ray --</option>
-              </select>
+            <!-- MOD CIPTA BAHARU: PILIHAN BERBILANG STAF (CHECKBOX) -->
+            <div id="taskMultiStaffWrap" class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-slate-600">Pilih Staf (Boleh Pilih Lebih Dari 1) *</label>
+                <span id="selectedStaffCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200">
+                  0 staf dipilih
+                </span>
+              </div>
+
+              <!-- Tapisan Ringkas & Butang Pantas -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+                      <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input id="taskStaffSearch" type="search" placeholder="Cari nama staf..."
+                      class="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-primary-600 outline-none" />
+                  </div>
+                  <select id="taskStaffClinicFilter" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-primary-600 outline-none">
+                    <option value="">Semua Klinik</option>
+                  </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <button id="selectAllStaffBtn" type="button"
+                      class="px-3 py-1.5 rounded-lg bg-primary-600 active:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-check-double"></i>
+                      <span>Pilih Semua</span>
+                    </button>
+                    <button id="clearAllStaffBtn" type="button"
+                      class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 active:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-xmark"></i>
+                      <span>Kosongkan Pilihan</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Senarai Checkbox Staf -->
+                <div id="taskStaffCheckboxList" class="max-h-60 overflow-y-auto space-y-1.5 pr-0.5"></div>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <!-- MOD EDIT TUGASAN: PILIHAN TUNGGAL STAF -->
+            <div id="taskSingleStaffWrap" class="hidden space-y-3">
               <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Emel Staf (Auto)</label>
-                <input id="taskEmel" type="email" readonly placeholder="Auto diisi"
-                  class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 outline-none" />
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Staf (Pemilik Tugasan) *</label>
+                <select id="taskStaffSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-primary-600 outline-none">
+                  <option value="">-- Pilih Juru X-Ray --</option>
+                </select>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Klinik (Auto)</label>
-                <input id="taskKlinik" type="text" readonly placeholder="Auto diisi"
-                  class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 outline-none" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Emel Staf (Auto)</label>
+                  <input id="taskEmel" type="email" readonly placeholder="Auto diisi"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Klinik (Auto)</label>
+                  <input id="taskKlinik" type="text" readonly placeholder="Auto diisi"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-600 outline-none" />
+                </div>
               </div>
             </div>
 
@@ -618,6 +666,7 @@
       activeTab: "dashboard",
       editingTaskId: null,
       editingUserId: null,
+      selectedStaffEmails: new Set(),
       calendarYear: new Date().getFullYear(),
       calendarMonth: new Date().getMonth(),
       selectedDateStr: null,
@@ -956,6 +1005,7 @@
       state.currentUser = null;
       state.users = [];
       state.tasks = [];
+      state.selectedStaffEmails.clear();
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("appShell").classList.remove("flex");
       document.getElementById("loginView").classList.remove("hidden");
@@ -1073,6 +1123,8 @@
     function renderAll() {
       populateFilterDropdowns();
       populateTaskStaffDropdown();
+      populateTaskStaffClinicFilter();
+      renderTaskStaffCheckboxes();
       renderDashboard();
       renderTasksList();
       renderPerformance();
@@ -1497,6 +1549,107 @@
       if (currentVal) select.value = currentVal;
     }
 
+    function populateTaskStaffClinicFilter() {
+      const clinicFilter = document.getElementById("taskStaffClinicFilter");
+      if (!clinicFilter) return;
+      const prevVal = clinicFilter.value;
+      const clinics = Array.from(new Set(state.users.map((u) => u.klinik).filter(Boolean))).sort();
+
+      clinicFilter.innerHTML = `<option value="">Semua Klinik</option>` +
+        clinics.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if (prevVal && clinics.includes(prevVal)) {
+        clinicFilter.value = prevVal;
+      }
+    }
+
+    function getFilteredStaffForCheckbox() {
+      const query = (document.getElementById("taskStaffSearch")?.value || "").trim().toLowerCase();
+      const clinic = document.getElementById("taskStaffClinicFilter")?.value || "";
+
+      return state.users.filter((u) => {
+        if (clinic && u.klinik !== clinic) return false;
+        if (query) {
+          const hay = `${u.nama} ${u.emel} ${u.klinik}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateSelectedStaffCount() {
+      const countEl = document.getElementById("selectedStaffCount");
+      if (!countEl) return;
+      const validKeys = new Set(state.users.map((u) => u.emel || u.id).filter(Boolean));
+      let count = 0;
+      state.selectedStaffEmails.forEach((key) => {
+        if (validKeys.has(key)) count++;
+      });
+      countEl.textContent = `${count} staf dipilih`;
+    }
+
+    function renderTaskStaffCheckboxes() {
+      const container = document.getElementById("taskStaffCheckboxList");
+      if (!container) return;
+
+      const filteredUsers = getFilteredStaffForCheckbox();
+      updateSelectedStaffCount();
+
+      if (state.users.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada senarai staf tersedia.</p>`;
+        return;
+      }
+
+      if (filteredUsers.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tiada staf sepadan dengan penapis.</p>`;
+        return;
+      }
+
+      container.innerHTML = filteredUsers.map((u) => {
+        const key = u.emel || u.id;
+        const isChecked = state.selectedStaffEmails.has(key);
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${isChecked ? "bg-primary-50/90 border-primary-400" : "bg-white border-slate-200 hover:bg-slate-50"}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" value="${escapeHtml(key)}" ${isChecked ? "checked" : ""}
+                onchange="toggleStaffCheckbox('${escapeHtml(key)}', this.checked)"
+                class="w-4 h-4 rounded border-slate-300 text-primary-700 accent-teal-700 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u.nama)}</p>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(u.emel)}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 shrink-0">
+              ${escapeHtml(u.klinik || "Tiada Klinik")}
+            </span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleStaffCheckbox(staffKey, checked) {
+      if (checked) {
+        state.selectedStaffEmails.add(staffKey);
+      } else {
+        state.selectedStaffEmails.delete(staffKey);
+      }
+      renderTaskStaffCheckboxes();
+    }
+
+    function selectAllVisibleStaff() {
+      const filteredUsers = getFilteredStaffForCheckbox();
+      filteredUsers.forEach((u) => {
+        const key = u.emel || u.id;
+        if (key) state.selectedStaffEmails.add(key);
+      });
+      renderTaskStaffCheckboxes();
+    }
+
+    function clearAllSelectedStaff() {
+      state.selectedStaffEmails.clear();
+      renderTaskStaffCheckboxes();
+    }
+
     function handleStaffSelectChange() {
       const select = document.getElementById("taskStaffSelect");
       const selectedOption = select.options[select.selectedIndex];
@@ -1511,17 +1664,28 @@
 
     function resetTaskForm() {
       state.editingTaskId = null;
+      state.selectedStaffEmails.clear();
       document.getElementById("taskForm").reset();
       document.getElementById("taskFormId").value = "";
       document.getElementById("taskEmel").value = "";
       document.getElementById("taskKlinik").value = "";
+      document.getElementById("taskStaffSearch").value = "";
+      document.getElementById("taskStaffClinicFilter").value = "";
+
       document.getElementById("taskFormTitle").textContent = "Cipta Tugasan Baru";
+      document.getElementById("taskFormSubtitle").textContent = "Agihkan tugasan kepada seorang atau lebih Juru X-Ray daerah";
       document.getElementById("taskSubmitLabel").textContent = "Simpan & Hantar Tugasan";
       document.getElementById("cancelEditTaskBtn").classList.add("hidden");
       document.getElementById("taskEditStatusWrap").classList.add("hidden");
 
+      // Mod Cipta: Papar senarai checkbox, sembunyi dropdown tunggal
+      document.getElementById("taskMultiStaffWrap").classList.remove("hidden");
+      document.getElementById("taskSingleStaffWrap").classList.add("hidden");
+      document.getElementById("taskStaffSelect").required = false;
+
       const today = toYMD(new Date());
       document.getElementById("taskTarikhMula").value = today;
+      renderTaskStaffCheckboxes();
     }
 
     function startEditTask(taskId) {
@@ -1535,7 +1699,11 @@
       document.getElementById("taskKategori").value = task.kategori;
       document.getElementById("taskKeutamaan").value = task.keutamaan;
 
+      // Mod Edit: Papar dropdown tunggal (1 staf pemilik kad sahaja), sembunyi checkbox pukal
+      document.getElementById("taskMultiStaffWrap").classList.add("hidden");
+      document.getElementById("taskSingleStaffWrap").classList.remove("hidden");
       const staffSelect = document.getElementById("taskStaffSelect");
+      staffSelect.required = true;
       staffSelect.value = task.emelStaf;
       if (!staffSelect.value) {
         const matched = state.users.find((u) => u.nama === task.namaStaf);
@@ -1550,6 +1718,7 @@
       document.getElementById("taskDriveUrl").value = task.pautanFail;
 
       document.getElementById("taskFormTitle").textContent = "Edit Tugasan";
+      document.getElementById("taskFormSubtitle").textContent = "Kemaskini butiran bagi rekod tugasan ini sahaja";
       document.getElementById("taskSubmitLabel").textContent = "Kemaskini Tugasan";
       document.getElementById("cancelEditTaskBtn").classList.remove("hidden");
       document.getElementById("taskEditStatusWrap").classList.remove("hidden");
@@ -1560,48 +1729,86 @@
     async function handleTaskFormSubmit(e) {
       e.preventDefault();
       const isEdit = Boolean(state.editingTaskId);
-      const staffSelect = document.getElementById("taskStaffSelect");
-      const selectedOption = staffSelect.options[staffSelect.selectedIndex];
 
-      const namaStaf = selectedOption?.dataset?.nama || selectedOption?.textContent?.split(" (")[0] || "";
-      const emelStaf = document.getElementById("taskEmel").value.trim() || staffSelect.value;
-      const klinik = document.getElementById("taskKlinik").value.trim();
+      const tajuk = document.getElementById("taskTajuk").value.trim();
+      const huraian = document.getElementById("taskHuraian").value.trim();
+      const kategori = document.getElementById("taskKategori").value;
+      const keutamaan = document.getElementById("taskKeutamaan").value;
+      const tarikhMula = document.getElementById("taskTarikhMula").value;
+      const tarikhAkhir = document.getElementById("taskTarikhAkhir").value;
+      const pautanFail = document.getElementById("taskDriveUrl").value.trim();
 
-      const payload = {
+      let payload = {
         id: state.editingTaskId || "",
         ID: state.editingTaskId || "",
-        tajuk: document.getElementById("taskTajuk").value.trim(),
-        Tajuk: document.getElementById("taskTajuk").value.trim(),
-        huraian: document.getElementById("taskHuraian").value.trim(),
-        Huraian: document.getElementById("taskHuraian").value.trim(),
-        kategori: document.getElementById("taskKategori").value,
-        Kategori: document.getElementById("taskKategori").value,
-        keutamaan: document.getElementById("taskKeutamaan").value,
-        Keutamaan: document.getElementById("taskKeutamaan").value,
-        namaStaf: namaStaf,
-        NamaStaf: namaStaf,
-        Staf: namaStaf,
-        emelStaf: emelStaf,
-        EmelStaf: emelStaf,
-        Emel: emelStaf,
-        klinik: klinik,
-        Klinik: klinik,
-        tarikhMula: document.getElementById("taskTarikhMula").value,
-        TarikhMula: document.getElementById("taskTarikhMula").value,
-        tarikhAkhir: document.getElementById("taskTarikhAkhir").value,
-        TarikhAkhir: document.getElementById("taskTarikhAkhir").value,
+        tajuk,
+        Tajuk: tajuk,
+        huraian,
+        Huraian: huraian,
+        kategori,
+        Kategori: kategori,
+        keutamaan,
+        Keutamaan: keutamaan,
+        tarikhMula,
+        TarikhMula: tarikhMula,
+        tarikhAkhir,
+        TarikhAkhir: tarikhAkhir,
         status: isEdit ? document.getElementById("taskStatusInput").value : "Pending",
         Status: isEdit ? document.getElementById("taskStatusInput").value : "Pending",
-        pautanFail: document.getElementById("taskDriveUrl").value.trim(),
-        PautanFail: document.getElementById("taskDriveUrl").value.trim()
+        pautanFail,
+        PautanFail: pautanFail
       };
 
-      showLoading(isEdit ? "Mengemaskini tugasan..." : "Menyimpan tugasan baru...");
+      let selectedStaffCount = 1;
+
+      if (isEdit) {
+        const staffSelect = document.getElementById("taskStaffSelect");
+        const selectedOption = staffSelect.options[staffSelect.selectedIndex];
+        const namaStaf = selectedOption?.dataset?.nama || selectedOption?.textContent?.split(" (")[0] || "";
+        const emelStaf = document.getElementById("taskEmel").value.trim() || staffSelect.value;
+        const klinik = document.getElementById("taskKlinik").value.trim();
+
+        payload.namaStaf = namaStaf;
+        payload.NamaStaf = namaStaf;
+        payload.Staf = namaStaf;
+        payload.emelStaf = emelStaf;
+        payload.EmelStaf = emelStaf;
+        payload.Emel = emelStaf;
+        payload.klinik = klinik;
+        payload.Klinik = klinik;
+      } else {
+        const selectedStaff = state.users
+          .filter((u) => state.selectedStaffEmails.has(u.emel || u.id))
+          .map((u) => ({
+            Nama: u.nama,
+            Emel: u.emel,
+            Klinik: u.klinik,
+            nama: u.nama,
+            emel: u.emel,
+            klinik: u.klinik
+          }));
+
+        if (selectedStaff.length === 0) {
+          showToast("Sila tandakan sekurang-kurangnya seorang staf.", "error");
+          return;
+        }
+
+        selectedStaffCount = selectedStaff.length;
+        payload.staffList = selectedStaff;
+        payload.stafList = selectedStaff;
+      }
+
+      showLoading(
+        isEdit
+          ? "Mengemaskini tugasan..."
+          : `Menyimpan tugasan untuk ${selectedStaffCount} staf...`
+      );
+
       try {
         const res = await callAPI(
-          isEdit ? "updateTask" : "createTask",
+          "saveTask",
           payload,
-          isEdit ? ["saveTask", "editTask"] : ["addTask", "saveTask"]
+          isEdit ? ["updateTask", "editTask"] : ["createTask", "addTask"]
         );
 
         if (!isApiSuccess(res)) {
@@ -1611,7 +1818,12 @@
         await fetchAllData(true);
         resetTaskForm();
         switchTab("tugasan");
-        showToast(isEdit ? "Tugasan berjaya dikemaskini!" : "Tugasan baru berjaya dicipta!", "success");
+        showToast(
+          res?.message || (isEdit
+            ? "Tugasan berjaya dikemaskini!"
+            : `Tugasan berjaya dicipta untuk ${selectedStaffCount} staf!`),
+          "success"
+        );
       } catch (err) {
         showToast(err.message || "Ralat menyimpan tugasan.", "error");
       } finally {
@@ -1997,8 +2209,12 @@
         renderTasksList();
       });
 
-      // Borang tugasan
+      // Borang tugasan (Mod Cipta Checkbox & Mod Edit Dropdown)
       document.getElementById("taskStaffSelect").addEventListener("change", handleStaffSelectChange);
+      document.getElementById("taskStaffSearch").addEventListener("input", renderTaskStaffCheckboxes);
+      document.getElementById("taskStaffClinicFilter").addEventListener("change", renderTaskStaffCheckboxes);
+      document.getElementById("selectAllStaffBtn").addEventListener("click", selectAllVisibleStaff);
+      document.getElementById("clearAllStaffBtn").addEventListener("click", clearAllSelectedStaff);
       document.getElementById("taskForm").addEventListener("submit", handleTaskFormSubmit);
       document.getElementById("cancelEditTaskBtn").addEventListener("click", () => {
         resetTaskForm();
@@ -2050,3 +2266,4 @@
   </script>
 </body>
 </html>
+```
