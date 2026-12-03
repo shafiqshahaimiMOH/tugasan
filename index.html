@@ -123,6 +123,93 @@
     </div>
   </div>
 
+  <!-- MODAL KONGSI WHATSAPP KUMPULAN (HEBAHAN BARU & FOLLOW-UP STATUS) -->
+  <div id="groupShareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4 py-6">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90dvh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold truncate">Kongsi Tugasan Kumpulan</h3>
+            <p id="groupShareSubtitle" class="text-[11px] text-emerald-100 truncate">Satu pautan pintar untuk semua penerima</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeGroupShareModal()" class="w-8 h-8 rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Badan Modal (Boleh Tatal) -->
+      <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+        <!-- Banner Kejayaan Selepas Cipta Tugasan Pukal -->
+        <div id="groupSharePostCreateBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-start gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 shrink-0"></i>
+          <span id="groupSharePostCreateText">Tugasan berjaya diagihkan! Kongsi hebahan ke grup WhatsApp sekarang?</span>
+        </div>
+
+        <!-- Pilihan 2 Jenis Mesej WhatsApp -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Pilih Jenis Mesej WhatsApp</label>
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="btnModeHebahan" onclick="setGroupShareMode('hebahan')"
+              class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-xs">
+              <i class="fa-solid fa-bullhorn"></i>
+              <span>Hebahan Baru</span>
+            </button>
+            <button type="button" id="btnModeFollowup" onclick="setGroupShareMode('followup')"
+              class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800">
+              <i class="fa-solid fa-list-check"></i>
+              <span>Follow-up Status</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Label Nama Kumpulan (Auto-Kesan & Boleh Disunting) -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Label Sasaran / Kumpulan</label>
+          <input id="groupShareLabelInput" type="text" placeholder="Contoh: Semua Ketua Unit (5 Penerima)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-slate-800 font-semibold" />
+        </div>
+
+        <!-- Pratonton Mesej (Boleh Disunting Sebelum Hantar) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pratonton Mesej (Boleh Edit)</label>
+            <span id="groupShareStatsPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">0/0 Selesai</span>
+          </div>
+          <textarea id="groupSharePreview" rows="8"
+            class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs leading-relaxed text-slate-700 select-text"></textarea>
+          <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1 text-teal-600"></i>Apabila penerima menekan pautan ini, aplikasi akan membuka kad tugasan milik akaun masing-masing secara automatik.
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer Butang Tindakan -->
+      <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="closeGroupShareModal()"
+          class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-white border border-slate-300 active:bg-slate-100">
+          Tutup
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyGroupShareText()"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 active:bg-slate-100 flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i>
+            <span>Salin</span>
+          </button>
+          <button type="button" onclick="sendGroupShareWhatsApp()"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-md shadow-emerald-600/20 flex items-center gap-1.5 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Hantar WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== SKRIN LOG MASUK ==================== -->
   <section id="loginView" class="min-h-dvh flex flex-col justify-center px-5 py-8 bg-gradient-to-br from-primary-800 via-primary-700 to-cyan-800">
     <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
@@ -325,6 +412,37 @@
 
       <!-- ===== TAB B: TUGASAN ===== -->
       <div id="tab-tugasan" class="tab-panel hidden space-y-3">
+        <!-- Suis Mod Paparan Individu vs Kumpulan (Khusus Penyelia) -->
+        <div id="taskViewToggleWrap" class="hidden bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
+          <button type="button" id="viewModeIndividualBtn" onclick="setTaskViewMode('individual')"
+            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Ikut Individu</span>
+          </button>
+          <button type="button" id="viewModeGroupBtn" onclick="setTaskViewMode('group')"
+            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            <span>Ikut Kumpulan</span>
+          </button>
+        </div>
+
+        <!-- Banner Penapis Kumpulan Aktif (Apabila Buka Pautan ?batch= atau Klik Lihat Kad Individu) -->
+        <div id="activeBatchBanner" class="hidden bg-teal-50 border border-teal-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-layer-group text-teal-700 text-xs shrink-0"></i>
+            <p id="activeBatchBannerText" class="text-xs font-bold text-teal-900 truncate">Menapis Kumpulan Tugasan</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="activeBatchShareBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i>
+              <span>WA Grup</span>
+            </button>
+            <button type="button" onclick="clearBatchFilter()" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-800 text-[11px] font-bold">
+              Semua
+            </button>
+          </div>
+        </div>
+
         <!-- Bar Carian & Filter -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
           <div class="relative">
@@ -449,15 +567,26 @@
                   </select>
                 </div>
 
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 flex-wrap">
+                <div class="space-y-2">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pilihan Pantas Kumpulan:</p>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="presetKetuaUnitBtn" type="button"
+                      class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-user-tie"></i>
+                      <span>Semua Ketua Unit</span>
+                    </button>
+                    <button id="presetAllStafBtn" type="button"
+                      class="px-2.5 py-1.5 rounded-lg bg-teal-100 hover:bg-teal-200 active:bg-teal-300 text-teal-900 border border-teal-300 text-xs font-bold flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-user-nurse"></i>
+                      <span>Semua Staf</span>
+                    </button>
                     <button id="selectAllStaffBtn" type="button"
-                      class="px-3 py-1.5 rounded-lg bg-primary-600 active:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                      class="px-2.5 py-1.5 rounded-lg bg-primary-600 active:bg-primary-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
                       <i class="fa-solid fa-check-double"></i>
-                      <span>Pilih Semua Dipapar</span>
+                      <span>Pilih Dipapar</span>
                     </button>
                     <button id="clearAllStaffBtn" type="button"
-                      class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 active:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                      class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 active:bg-slate-100 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
                       <i class="fa-solid fa-xmark"></i>
                       <span>Kosongkan</span>
                     </button>
@@ -693,7 +822,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v4";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v5";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -702,9 +831,18 @@
       users: [],
       tasks: [],
       activeTab: "dashboard",
+      taskViewMode: "individual",
+      activeBatchFilter: "",
+      expandedBatches: new Set(),
       editingTaskId: null,
       editingUserId: null,
       pendingTaskId: null,
+      pendingBatchId: null,
+      groupLabelPreset: "",
+      groupShare: {
+        batchId: "",
+        mode: "hebahan"
+      },
       selectedStaffEmails: new Set(),
       calendarYear: new Date().getFullYear(),
       calendarMonth: new Date().getMonth(),
@@ -1207,6 +1345,10 @@
       state.currentUser = null;
       state.users = [];
       state.tasks = [];
+      state.taskViewMode = "individual";
+      state.activeBatchFilter = "";
+      state.expandedBatches.clear();
+      state.groupLabelPreset = "";
       state.selectedStaffEmails.clear();
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("appShell").classList.remove("flex");
@@ -1283,7 +1425,12 @@
       const clinicFilter = document.getElementById("taskStaffClinicFilter");
       const recipientGrid = document.getElementById("taskRecipientFilterGrid");
 
+      const viewToggleWrap = document.getElementById("taskViewToggleWrap");
+      const presetKuBtn = document.getElementById("presetKetuaUnitBtn");
+
       if (role === "Admin") {
+        viewToggleWrap.classList.remove("hidden");
+        presetKuBtn.classList.remove("hidden");
         filterStaff.classList.remove("hidden");
         filterClinic.classList.remove("hidden");
         document.querySelectorAll(".staff-sort-opt").forEach((el) => (el.disabled = false));
@@ -1295,10 +1442,12 @@
         clinicFilter.classList.remove("hidden");
         recipientGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2";
       } else if (role === "Ketua Unit") {
+        viewToggleWrap.classList.remove("hidden");
         filterStaff.classList.remove("hidden");
         document.querySelectorAll(".staff-sort-opt").forEach((el) => (el.disabled = false));
 
         if (districtWide) {
+          presetKuBtn.classList.remove("hidden");
           filterClinic.classList.remove("hidden");
           document.getElementById("searchTaskInput").placeholder = "Cari tajuk, staf, klinik, kategori...";
           document.getElementById("statTotalSub").textContent = "Semua tugasan daerah";
@@ -1308,6 +1457,7 @@
           clinicFilter.classList.remove("hidden");
           recipientGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-2";
         } else {
+          presetKuBtn.classList.add("hidden");
           filterClinic.value = "";
           filterClinic.classList.add("hidden");
           document.getElementById("searchTaskInput").placeholder = `Cari tajuk, staf ${clinicName}, kategori...`;
@@ -1320,6 +1470,10 @@
           recipientGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
         }
       } else {
+        state.taskViewMode = "individual";
+        state.activeBatchFilter = "";
+        viewToggleWrap.classList.add("hidden");
+        presetKuBtn.classList.add("hidden");
         filterStaff.value = "";
         filterClinic.value = "";
         filterStaff.classList.add("hidden");
@@ -1638,17 +1792,188 @@
       if (Array.from(clinicSet).includes(prevClinic)) clinicSelect.value = prevClinic;
     }
 
+    // ==================== PENGURUSAN KUMPULAN (BATCH) & PENAPIS TUGASAN ====================
+    function getTaskBatchId(taskOrId) {
+      const raw = typeof taskOrId === "object"
+        ? String(taskOrId?.id || "").trim()
+        : String(taskOrId || "").trim();
+      if (!raw) return "";
+      const match = raw.match(/^(T\d{8,})-\d+$/);
+      return match ? match[1] : raw;
+    }
+
+    function getTasksByBatchId(batchId) {
+      if (!batchId) return [];
+      return state.tasks.filter((t) => getTaskBatchId(t) === batchId);
+    }
+
+    function getBatchCountsMap() {
+      const map = new Map();
+      state.tasks.forEach((t) => {
+        const bId = getTaskBatchId(t);
+        if (!bId) return;
+        map.set(bId, (map.get(bId) || 0) + 1);
+      });
+      return map;
+    }
+
+    function detectGroupLabel(batchTasks, presetHint = "") {
+      const count = batchTasks.length;
+      if (count === 0) return "Kumpulan Penerima";
+      if (presetHint) {
+        return presetHint.includes("(") ? presetHint : `${presetHint} (${count} Penerima)`;
+      }
+      if (count === 1) {
+        const single = batchTasks[0];
+        return `${single.namaStaf || "-"} (${single.klinik || "-"})`;
+      }
+
+      const userByEmail = new Map();
+      state.users.forEach((u) => {
+        if (u.emel) userByEmail.set(u.emel.trim().toLowerCase(), u);
+      });
+
+      const roles = new Set();
+      const clinics = new Set();
+      batchTasks.forEach((t) => {
+        const u = userByEmail.get(String(t.emelStaf || "").trim().toLowerCase());
+        roles.add(u ? normalizeRole(u.peranan) : "Staf");
+        if (t.klinik) clinics.add(t.klinik.trim());
+      });
+
+      const assignableAll = getAssignableUsers();
+      const totalKU = assignableAll.filter((u) => normalizeRole(u.peranan) === "Ketua Unit").length;
+      const totalStaf = assignableAll.filter((u) => normalizeRole(u.peranan) === "Staf").length;
+
+      if (roles.size === 1 && roles.has("Ketua Unit")) {
+        if (totalKU > 0 && count >= totalKU) {
+          return `Semua Ketua Unit (${count} Penerima)`;
+        }
+        return `Kumpulan Ketua Unit (${count} Penerima)`;
+      }
+
+      if (roles.size === 1 && roles.has("Staf")) {
+        if (clinics.size === 1) {
+          const onlyClinic = Array.from(clinics)[0];
+          return `Staf Juru X-Ray ${onlyClinic} (${count} Penerima)`;
+        }
+        if (totalStaf > 0 && count >= totalStaf) {
+          return `Semua Staf Juru X-Ray Daerah (${count} Penerima)`;
+        }
+        return `Kumpulan Staf Juru X-Ray (${count} Penerima)`;
+      }
+
+      if (clinics.size === 1) {
+        const onlyClinic = Array.from(clinics)[0];
+        return `Warga Unit ${onlyClinic} (${count} Penerima)`;
+      }
+
+      if (assignableAll.length > 1 && count >= assignableAll.length) {
+        return `Semua Warga Radiologi Daerah (${count} Penerima)`;
+      }
+
+      return `Kumpulan Penerima Tugasan (${count} Penerima)`;
+    }
+
+    function setTaskViewMode(mode) {
+      if (!isSupervisor()) {
+        mode = "individual";
+      }
+      state.taskViewMode = mode === "group" ? "group" : "individual";
+      if (state.taskViewMode === "group") {
+        state.activeBatchFilter = "";
+      }
+      updateTaskViewToggleUI();
+      renderTasksList();
+    }
+
+    function updateTaskViewToggleUI() {
+      const indBtn = document.getElementById("viewModeIndividualBtn");
+      const grpBtn = document.getElementById("viewModeGroupBtn");
+      if (!indBtn || !grpBtn) return;
+
+      if (state.taskViewMode === "group") {
+        grpBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs";
+        indBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50";
+      } else {
+        indBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs";
+        grpBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50";
+      }
+
+      const banner = document.getElementById("activeBatchBanner");
+      if (banner) {
+        if (state.activeBatchFilter && state.taskViewMode === "individual") {
+          const bTasks = getTasksByBatchId(state.activeBatchFilter);
+          if (bTasks.length > 0) {
+            banner.classList.remove("hidden");
+            document.getElementById("activeBatchBannerText").textContent =
+              `Kumpulan: ${bTasks[0].tajuk} (${bTasks.length} penerima)`;
+            const shareBtn = document.getElementById("activeBatchShareBtn");
+            shareBtn.onclick = () => openGroupShareModal(state.activeBatchFilter, "followup");
+          } else {
+            state.activeBatchFilter = "";
+            banner.classList.add("hidden");
+          }
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+    }
+
+    function filterByBatch(batchId, highlightTaskId = "") {
+      state.activeBatchFilter = batchId || "";
+      state.taskViewMode = "individual";
+      document.getElementById("searchTaskInput").value = "";
+      document.getElementById("filterStaff").value = "";
+      document.getElementById("filterClinic").value = "";
+      document.getElementById("filterStatus").value = "";
+      switchTab("tugasan");
+      updateTaskViewToggleUI();
+      renderTasksList();
+
+      if (highlightTaskId) {
+        setTimeout(() => {
+          const cards = Array.from(document.querySelectorAll("[data-task-id]"));
+          const cardEl = cards.find((el) => el.getAttribute("data-task-id") === highlightTaskId);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            cardEl.classList.add("ring-4", "ring-emerald-500", "ring-offset-2");
+            setTimeout(() => {
+              cardEl.classList.remove("ring-4", "ring-emerald-500", "ring-offset-2");
+            }, 3800);
+          }
+        }, 180);
+      }
+    }
+
+    function clearBatchFilter() {
+      state.activeBatchFilter = "";
+      updateTaskViewToggleUI();
+      renderTasksList();
+    }
+
+    function toggleBatchExpand(batchId) {
+      if (state.expandedBatches.has(batchId)) {
+        state.expandedBatches.delete(batchId);
+      } else {
+        state.expandedBatches.add(batchId);
+      }
+      renderTasksList();
+    }
+
     function getFilteredAndSortedTasks() {
       const q = document.getElementById("searchTaskInput").value.trim().toLowerCase();
       const staffFilter = isSupervisor() ? document.getElementById("filterStaff").value : "";
       const clinicFilter = hasDistrictWideView() ? document.getElementById("filterClinic").value : "";
       const statusFilter = document.getElementById("filterStatus").value;
       const sortMode = document.getElementById("sortTasks").value;
+      const batchFilter = state.taskViewMode === "individual" ? state.activeBatchFilter : "";
 
-      const hasFilter = Boolean(q || staffFilter || clinicFilter || statusFilter);
+      const hasFilter = Boolean(q || staffFilter || clinicFilter || statusFilter || batchFilter);
       document.getElementById("resetFilterBtn").classList.toggle("hidden", !hasFilter);
 
       let list = state.tasks.filter((t) => {
+        if (batchFilter && getTaskBatchId(t) !== batchFilter) return false;
         if (staffFilter && t.namaStaf !== staffFilter) return false;
         if (clinicFilter && t.klinik !== clinicFilter) return false;
         if (statusFilter === "Overdue") {
@@ -1674,8 +1999,197 @@
       return list;
     }
 
+    function renderGroupedTasksList(filteredTasks) {
+      const container = document.getElementById("tasksCardList");
+      const sortMode = document.getElementById("sortTasks").value;
+
+      // Kumpulkan ikut BatchID berdasarkan penapis aktif, tetapi kira kemajuan daripada semua rekod batch dalam skop
+      const matchedBatchIds = [];
+      const seen = new Set();
+      filteredTasks.forEach((t) => {
+        const bId = getTaskBatchId(t);
+        if (bId && !seen.has(bId)) {
+          seen.add(bId);
+          matchedBatchIds.push(bId);
+        }
+      });
+
+      const groups = matchedBatchIds.map((bId) => {
+        const allInBatch = getTasksByBatchId(bId);
+        const rep = allInBatch[0] || {};
+        const groupLabel = detectGroupLabel(allInBatch);
+        return {
+          batchId: bId,
+          rep,
+          tasks: allInBatch,
+          groupLabel
+        };
+      });
+
+      groups.sort((a, b) => {
+        if (sortMode === "staffAsc") return a.groupLabel.localeCompare(b.groupLabel);
+        if (sortMode === "staffDesc") return b.groupLabel.localeCompare(a.groupLabel);
+        const da = parseLocalDate(a.rep.tarikhAkhir)?.getTime() || 9999999999999;
+        const db = parseLocalDate(b.rep.tarikhAkhir)?.getTime() || 9999999999999;
+        return sortMode === "dueDesc" ? db - da : da - db;
+      });
+
+      document.getElementById("taskCountLabel").textContent =
+        `${groups.length} kumpulan tugasan (${filteredTasks.length} rekod sepadan)`;
+
+      if (groups.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-500">Tiada kumpulan tugasan ditemui.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const prioColors = {
+        Tinggi: "bg-red-100 text-red-700",
+        Sederhana: "bg-amber-100 text-amber-800",
+        Rendah: "bg-slate-100 text-slate-600"
+      };
+
+      container.innerHTML = groups.map((g) => {
+        const t = g.rep;
+        const total = g.tasks.length;
+        const completed = g.tasks.filter((item) => item.status === "Completed").length;
+        const inProgress = g.tasks.filter((item) => item.status === "In Progress").length;
+        const overdueCount = g.tasks.filter((item) => getOverdueDays(item) > 0).length;
+        const maxOverdueDays = g.tasks.reduce((mx, item) => Math.max(mx, getOverdueDays(item)), 0);
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        const isExpanded = state.expandedBatches.has(g.batchId);
+        const safeBatchId = escapeJsAttr(g.batchId);
+
+        let barColor = "bg-emerald-500";
+        if (pct < 50) barColor = "bg-red-500";
+        else if (pct < 100) barColor = "bg-amber-500";
+
+        const cardStyle = overdueCount > 0
+          ? "border-2 border-red-500 bg-red-50/60 shadow-sm shadow-red-500/10"
+          : "border border-slate-200/90 bg-white shadow-sm";
+
+        const recipientsRows = g.tasks.map((item) => {
+          const itemOverdue = getOverdueDays(item);
+          let stBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pending</span>`;
+          if (item.status === "Completed") {
+            stBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check mr-0.5"></i>Selesai</span>`;
+          } else if (itemOverdue > 0) {
+            stBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Lewat ${itemOverdue}h</span>`;
+          } else if (item.status === "In Progress") {
+            stBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">In Progress</span>`;
+          }
+
+          return `
+            <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+              <div class="min-w-0 truncate">
+                <span class="font-bold text-slate-800">${escapeHtml(item.namaStaf || "-")}</span>
+                <span class="text-[11px] text-slate-500 ml-1">(${escapeHtml(item.klinik || "-")})</span>
+              </div>
+              <div class="shrink-0">${stBadge}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="rounded-2xl p-4 ${cardStyle} transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200">
+                  ${escapeHtml(t.kategori)}
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioColors[t.keutamaan] || prioColors.Sederhana}">
+                  ${escapeHtml(t.keutamaan)}
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">
+                  <i class="fa-solid fa-users mr-1"></i>${total} Penerima
+                </span>
+                ${overdueCount > 0 ? `
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>${overdueCount} Belum Siap (Lewat ${maxOverdueDays}h)
+                  </span>
+                ` : ""}
+              </div>
+
+              <button type="button" onclick="filterByBatch('${safeBatchId}')" title="Urus Kad Individu"
+                class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-sliders text-[10px]"></i>
+                <span>Urus Kad</span>
+              </button>
+            </div>
+
+            <h3 class="text-sm font-extrabold text-slate-800 mt-2.5 leading-snug">${escapeHtml(t.tajuk)}</h3>
+            <p class="text-xs font-semibold text-teal-700 mt-1">
+              <i class="fa-solid fa-people-group mr-1"></i>${escapeHtml(g.groupLabel)}
+            </p>
+            ${t.huraian ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${escapeHtml(t.huraian)}</p>` : ""}
+
+            <!-- Bar Kemajuan Kumpulan -->
+            <div class="mt-3 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-700">Kemajuan Kumpulan</span>
+                <span class="font-extrabold text-slate-800">${completed}/${total} Selesai (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+                <span><i class="fa-regular fa-calendar mr-1"></i>Akhir: <strong class="${overdueCount > 0 ? "text-red-600" : "text-slate-700"}">${escapeHtml(formatDisplayDate(t.tarikhAkhir))}</strong></span>
+                <button type="button" onclick="toggleBatchExpand('${safeBatchId}')" class="font-bold text-primary-700 flex items-center gap-1">
+                  <span>${isExpanded ? "Sembunyi Senarai" : `Lihat ${total} Penerima`}</span>
+                  <i class="fa-solid ${isExpanded ? "fa-chevron-up" : "fa-chevron-down"} text-[10px]"></i>
+                </button>
+              </div>
+
+              ${isExpanded ? `
+                <div class="mt-2.5 pt-2.5 border-t border-slate-200/80 space-y-1.5 max-h-56 overflow-y-auto">
+                  ${recipientsRows}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Footer Kongsi 2 Jenis Mesej WhatsApp Kumpulan -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
+              <div>
+                ${t.pautanFail ? `
+                  <a href="${escapeHtml(t.pautanFail)}" target="_blank" rel="noopener noreferrer"
+                    class="px-2.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1.5 active:bg-blue-100">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Drive</span>
+                  </a>
+                ` : `<span class="text-[11px] text-slate-400 font-medium">${inProgress > 0 ? `${inProgress} sedang dibuat` : ""}</span>`}
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="openGroupShareModal('${safeBatchId}', 'hebahan')"
+                  class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                  <span>Hebahan WA</span>
+                </button>
+                <button type="button" onclick="openGroupShareModal('${safeBatchId}', 'followup')"
+                  class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                  <i class="fa-solid fa-clipboard-check text-xs"></i>
+                  <span>Follow-up WA</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
     function renderTasksList() {
+      updateTaskViewToggleUI();
       const list = getFilteredAndSortedTasks();
+
+      if (isSupervisor() && state.taskViewMode === "group") {
+        renderGroupedTasksList(list);
+        return;
+      }
+
       const container = document.getElementById("tasksCardList");
       document.getElementById("taskCountLabel").textContent = `${list.length} tugasan dipaparkan`;
 
@@ -1688,6 +2202,8 @@
         `;
         return;
       }
+
+      const batchCounts = getBatchCountsMap();
 
       const prioColors = {
         Tinggi: "bg-red-100 text-red-700",
@@ -1709,6 +2225,11 @@
         const canManage = canManageTaskRecord(t);
         const mine = isOwnTask(t);
         const safeId = escapeJsAttr(t.id);
+        const batchId = getTaskBatchId(t);
+        const safeBatchId = escapeJsAttr(batchId);
+        const batchTotal = batchCounts.get(batchId) || 1;
+        const showGroupActions = isSupervisor() && batchTotal > 1;
+
         const cardStyle = isOverdue
           ? "border-2 border-red-500 bg-red-50/75 shadow-sm shadow-red-500/10"
           : "border border-slate-200/90 bg-white shadow-sm";
@@ -1729,6 +2250,12 @@
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioColors[t.keutamaan] || prioColors.Sederhana}">
                   ${escapeHtml(t.keutamaan)}
                 </span>
+                ${showGroupActions ? `
+                  <button type="button" onclick="openGroupShareModal('${safeBatchId}', 'followup')" title="Kongsi atau Follow-up Kumpulan"
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-300 active:bg-teal-200">
+                    <i class="fa-solid fa-users mr-1"></i>Kumpulan (${batchTotal})
+                  </button>
+                ` : ""}
                 ${isSupervisor() && mine ? `
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
                     Tugasan Saya
@@ -1744,7 +2271,7 @@
               ${canManage ? `
                 <div class="flex items-center gap-1 shrink-0">
                   ${!isCompleted ? `
-                    <button type="button" onclick="sendReminder('${safeId}')" title="Hantar Peringatan"
+                    <button type="button" onclick="sendReminder('${safeId}')" title="Hantar Peringatan Emel"
                       class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 active:bg-amber-200 flex items-center justify-center">
                       <i class="fa-solid fa-bell text-xs"></i>
                     </button>
@@ -1785,8 +2312,8 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
-              <div class="flex-1 min-w-0 max-w-[175px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
+              <div class="flex-1 min-w-[130px] max-w-[175px]">
                 ${canEditStatus ? `
                   <select onchange="updateTaskStatus('${safeId}', this.value)"
                     class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold outline-none ${statusColors[t.status] || statusColors.Pending}">
@@ -1809,11 +2336,18 @@
                     <span class="hidden sm:inline">Drive</span>
                   </a>
                 ` : ""}
-                <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi Pautan Tugasan ke WhatsApp"
-                  class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi Tugasan Individu ke WhatsApp"
+                  class="px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
                   <i class="fa-brands fa-whatsapp text-sm"></i>
-                  <span>WhatsApp</span>
+                  <span>${showGroupActions ? "Individu" : "WhatsApp"}</span>
                 </button>
+                ${showGroupActions ? `
+                  <button type="button" onclick="openGroupShareModal('${safeBatchId}', 'hebahan', '', false, event)" title="Kongsi Tugasan Kumpulan (Hebahan / Follow-up)"
+                    class="px-2.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i class="fa-solid fa-users text-xs"></i>
+                    <span>Grup</span>
+                  </button>
+                ` : ""}
               </div>
             </div>
           </article>
@@ -1821,9 +2355,20 @@
       }).join("");
     }
 
-    // ==================== KONGSI PAUTAN WHATSAPP & DEEP LINK ====================
+    // ==================== KONGSI PAUTAN WHATSAPP (INDIVIDU & KUMPULAN) + DEEP LINK ====================
     function getCleanAppBaseUrl() {
       return window.location.origin + window.location.pathname;
+    }
+
+    function openWhatsAppUrl(text) {
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const link = document.createElement("a");
+      link.href = waUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
     }
 
     function shareTaskWhatsApp(taskId, evt) {
@@ -1856,14 +2401,167 @@
       }
       lines.push(``, `🔗 *Buka & Kemaskini Tugasan:*`, taskUrl);
 
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
-      const link = document.createElement("a");
-      link.href = waUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      openWhatsAppUrl(lines.join("\n"));
+    }
+
+    function buildGroupWhatsAppMessage(batchId, mode, groupLabel) {
+      const batchTasks = getTasksByBatchId(batchId);
+      if (batchTasks.length === 0) return "";
+
+      const rep = batchTasks[0];
+      const batchUrl = `${getCleanAppBaseUrl()}?batch=${encodeURIComponent(batchId)}`;
+      const targetLabel = (groupLabel || "").trim() || detectGroupLabel(batchTasks);
+
+      if (mode === "followup") {
+        const total = batchTasks.length;
+        const completedList = batchTasks.filter((t) => t.status === "Completed");
+        const pendingList = batchTasks.filter((t) => t.status !== "Completed");
+        const pct = total > 0 ? Math.round((completedList.length / total) * 100) : 0;
+        const maxOverdue = pendingList.reduce((mx, t) => Math.max(mx, getOverdueDays(t)), 0);
+        const daysLeft = getDaysUntilDue(rep);
+
+        let dueSuffix = "";
+        if (pendingList.length > 0) {
+          if (maxOverdue > 0) dueSuffix = ` ⚠️ *(Lewat ${maxOverdue} hari)*`;
+          else if (daysLeft === 0) dueSuffix = ` ⏰ *(Tarikh Akhir Hari Ini)*`;
+        }
+
+        const lines = [
+          `*[STATUS TUGASAN KUMPULAN - ${UNIT_TITLE_WA}]*`,
+          ``,
+          `👥 *Sasaran:* ${targetLabel}`,
+          `📌 *Tajuk:* ${rep.tajuk}`,
+          `📅 *Tarikh Akhir:* ${formatDisplayDate(rep.tarikhAkhir)}${dueSuffix}`,
+          `📊 *Kemajuan:* ${completedList.length}/${total} Selesai (${pct}%)`
+        ];
+
+        if (completedList.length > 0) {
+          lines.push(``, `✅ *Selesai (${completedList.length}):*`);
+          completedList.forEach((t) => {
+            lines.push(`• ${t.namaStaf || "-"} (${t.klinik || "-"})`);
+          });
+        }
+
+        if (pendingList.length > 0) {
+          lines.push(``, `⏳ *Belum Selesai (${pendingList.length}):*`);
+          pendingList.forEach((t) => {
+            lines.push(`• ${t.namaStaf || "-"} (${t.klinik || "-"}) - _${t.status}_`);
+          });
+          lines.push(``, `🔗 *Pautan kemaskini tugasan masing-masing:*`, batchUrl);
+        } else {
+          lines.push(``, `🎉 *Terima kasih! Semua penerima telah menyelesaikan tugasan ini.*`, ``, `🔗 *Pautan rujukan tugasan:*`, batchUrl);
+        }
+
+        return lines.join("\n");
+      }
+
+      // Mod Lalai: "hebahan" (Hebahan Tugasan Baru)
+      const lines = [
+        `*[HEBAHAN TUGASAN - ${UNIT_TITLE_WA}]*`,
+        ``,
+        `👥 *Sasaran:* ${targetLabel}`,
+        `📌 *Tajuk:* ${rep.tajuk}`,
+        `📂 *Kategori:* ${rep.kategori} | ⚡ *Keutamaan:* ${rep.keutamaan}`,
+        `📅 *Tarikh Akhir:* ${formatDisplayDate(rep.tarikhAkhir)}`
+      ];
+
+      if (rep.huraian) {
+        lines.push(`📝 *Butiran:* ${rep.huraian}`);
+      }
+      if (rep.pautanFail) {
+        lines.push(`📎 *Fail Drive:* ${rep.pautanFail}`);
+      }
+      lines.push(``, `🔗 *Klik untuk buka & kemaskini tugasan anda:*`, batchUrl);
+
+      return lines.join("\n");
+    }
+
+    function refreshGroupShareModalUI() {
+      const batchId = state.groupShare.batchId;
+      const mode = state.groupShare.mode;
+      const batchTasks = getTasksByBatchId(batchId);
+      if (batchTasks.length === 0) return;
+
+      const btnHebahan = document.getElementById("btnModeHebahan");
+      const btnFollowup = document.getElementById("btnModeFollowup");
+      if (mode === "followup") {
+        btnFollowup.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-xs";
+        btnHebahan.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
+      } else {
+        btnHebahan.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-xs";
+        btnFollowup.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
+      }
+
+      const completedCount = batchTasks.filter((t) => t.status === "Completed").length;
+      document.getElementById("groupShareStatsPill").textContent = `${completedCount}/${batchTasks.length} Selesai`;
+
+      const currentLabel = document.getElementById("groupShareLabelInput").value;
+      document.getElementById("groupSharePreview").value = buildGroupWhatsAppMessage(batchId, mode, currentLabel);
+    }
+
+    function openGroupShareModal(batchId, initialMode = "hebahan", presetLabel = "", isPostCreate = false, evt = null) {
+      if (evt) evt.stopPropagation();
+      const batchTasks = getTasksByBatchId(batchId);
+      if (batchTasks.length === 0) {
+        showToast("Rekod kumpulan tugasan tidak ditemui.", "error");
+        return;
+      }
+
+      state.groupShare.batchId = batchId;
+      state.groupShare.mode = initialMode === "followup" ? "followup" : "hebahan";
+
+      const autoLabel = detectGroupLabel(batchTasks, presetLabel);
+      document.getElementById("groupShareLabelInput").value = autoLabel;
+      document.getElementById("groupShareSubtitle").textContent = `${batchTasks[0].tajuk}`;
+
+      const banner = document.getElementById("groupSharePostCreateBanner");
+      const bannerText = document.getElementById("groupSharePostCreateText");
+      if (isPostCreate) {
+        bannerText.textContent = `Tugasan berjaya diagihkan kepada ${batchTasks.length} penerima! Kongsi hebahan ke grup WhatsApp sekarang?`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      refreshGroupShareModalUI();
+
+      const modal = document.getElementById("groupShareModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGroupShareModal() {
+      const modal = document.getElementById("groupShareModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function setGroupShareMode(mode) {
+      state.groupShare.mode = mode === "followup" ? "followup" : "hebahan";
+      refreshGroupShareModalUI();
+    }
+
+    async function copyGroupShareText() {
+      const text = document.getElementById("groupSharePreview").value.trim();
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.getElementById("groupSharePreview");
+          area.select();
+          document.execCommand("copy");
+        }
+        showToast("Mesej kumpulan berjaya disalin!", "success");
+      } catch {
+        showToast("Gagal menyalin teks secara automatik.", "error");
+      }
+    }
+
+    function sendGroupShareWhatsApp() {
+      const text = document.getElementById("groupSharePreview").value.trim();
+      if (!text) return;
+      openWhatsAppUrl(text);
     }
 
     function focusTaskCard(taskId, fromDeepLink = false) {
@@ -1875,7 +2573,9 @@
         return;
       }
 
-      // Reset penapis supaya kad tugasan sasaran pasti dipaparkan
+      // Pastikan mod individu aktif dan penapis dikosongkan supaya kad sasaran kelihatan
+      state.taskViewMode = "individual";
+      state.activeBatchFilter = "";
       document.getElementById("searchTaskInput").value = "";
       document.getElementById("filterStaff").value = "";
       document.getElementById("filterClinic").value = "";
@@ -1901,9 +2601,7 @@
     }
 
     function handlePendingDeepLink() {
-      if (!state.pendingTaskId || !state.currentUser) return;
-      const targetId = state.pendingTaskId;
-      state.pendingTaskId = null;
+      if ((!state.pendingTaskId && !state.pendingBatchId) || !state.currentUser) return;
 
       const deepLinkNotice = document.getElementById("loginDeepLinkBox");
       if (deepLinkNotice) deepLinkNotice.classList.add("hidden");
@@ -1912,7 +2610,39 @@
         window.history.replaceState({}, document.title, getCleanAppBaseUrl());
       } catch {}
 
-      focusTaskCard(targetId, true);
+      // 1. Jika pautan kumpulan (?batch=BatchID) ditekan daripada WhatsApp
+      if (state.pendingBatchId) {
+        const targetBatchId = state.pendingBatchId;
+        state.pendingBatchId = null;
+        state.pendingTaskId = null;
+
+        const batchTasks = getTasksByBatchId(targetBatchId);
+        if (batchTasks.length === 0) {
+          showToast("Tugasan kumpulan ini tidak ditugaskan kepada akaun atau unit anda.", "info");
+          return;
+        }
+
+        const ownTask = batchTasks.find((t) => isOwnTask(t));
+        if (!isSupervisor() || batchTasks.length === 1) {
+          focusTaskCard((ownTask || batchTasks[0]).id, true);
+        } else {
+          filterByBatch(targetBatchId, ownTask ? ownTask.id : "");
+          showToast(
+            ownTask
+              ? `Membuka tugasan kumpulan & menanda kad anda (${batchTasks.length} penerima).`
+              : `Memaparkan ${batchTasks.length} penerima bagi tugasan kumpulan ini.`,
+            "info"
+          );
+        }
+        return;
+      }
+
+      // 2. Jika pautan individu (?task=TaskID) ditekan daripada WhatsApp
+      if (state.pendingTaskId) {
+        const targetId = state.pendingTaskId;
+        state.pendingTaskId = null;
+        focusTaskCard(targetId, true);
+      }
     }
 
     async function updateTaskStatus(taskId, newStatus) {
@@ -2168,6 +2898,7 @@
     }
 
     function toggleStaffCheckbox(staffKey, checked) {
+      state.groupLabelPreset = "";
       if (checked) {
         state.selectedStaffEmails.add(staffKey);
       } else {
@@ -2176,16 +2907,60 @@
       renderTaskStaffCheckboxes();
     }
 
+    function selectRolePresetStaff(targetRole) {
+      const pool = getAssignableUsers().filter((u) => normalizeRole(u.peranan) === targetRole);
+      if (pool.length === 0) {
+        showToast(`Tiada akaun ${targetRole} ditemui dalam skop seliaan anda.`, "info");
+        return;
+      }
+      state.selectedStaffEmails.clear();
+      pool.forEach((u) => {
+        const key = u.emel || u.id;
+        if (key) state.selectedStaffEmails.add(key);
+      });
+
+      if (targetRole === "Ketua Unit") {
+        state.groupLabelPreset = "Semua Ketua Unit";
+      } else if (targetRole === "Staf") {
+        state.groupLabelPreset = hasDistrictWideView()
+          ? "Semua Staf Juru X-Ray Daerah"
+          : `Staf Juru X-Ray ${state.currentUser?.klinik || "Unit"}`;
+      } else {
+        state.groupLabelPreset = "";
+      }
+
+      document.getElementById("taskStaffSearch").value = "";
+      document.getElementById("taskStaffRoleFilter").value = "";
+      document.getElementById("taskStaffClinicFilter").value = "";
+      renderTaskStaffCheckboxes();
+      showToast(`${pool.length} akaun ${targetRole} ditanda.`, "info");
+    }
+
     function selectAllVisibleStaff() {
       const filteredUsers = getFilteredStaffForCheckbox();
+      const roleFilter = document.getElementById("taskStaffRoleFilter")?.value || "";
+      const clinicFilter = document.getElementById("taskStaffClinicFilter")?.value || "";
+
       filteredUsers.forEach((u) => {
         const key = u.emel || u.id;
         if (key) state.selectedStaffEmails.add(key);
       });
+
+      if (clinicFilter && !roleFilter) {
+        state.groupLabelPreset = `Warga Unit ${clinicFilter}`;
+      } else if (roleFilter === "Ketua Unit" && !clinicFilter) {
+        state.groupLabelPreset = "Semua Ketua Unit";
+      } else if (roleFilter === "Staf" && !clinicFilter) {
+        state.groupLabelPreset = "Semua Staf Juru X-Ray";
+      } else {
+        state.groupLabelPreset = "";
+      }
+
       renderTaskStaffCheckboxes();
     }
 
     function clearAllSelectedStaff() {
+      state.groupLabelPreset = "";
       state.selectedStaffEmails.clear();
       renderTaskStaffCheckboxes();
     }
@@ -2204,6 +2979,7 @@
 
     function resetTaskForm() {
       state.editingTaskId = null;
+      state.groupLabelPreset = "";
       state.selectedStaffEmails.clear();
       document.getElementById("taskForm").reset();
       document.getElementById("taskFormId").value = "";
@@ -2363,15 +3139,42 @@
           throw new Error(res?.message || res?.error || "Gagal menyimpan tugasan.");
         }
 
+        const savedPresetLabel = state.groupLabelPreset;
         await fetchAllData(true);
         resetTaskForm();
         switchTab("tugasan");
-        showToast(
-          res?.message || (isEdit
-            ? "Tugasan berjaya dikemaskini!"
-            : `Tugasan berjaya diagihkan kepada ${selectedStaffCount} penerima!`),
-          "success"
-        );
+
+        // Kesan BatchID tugasan baharu untuk tawaran kongsi terus ke grup WhatsApp
+        let createdBatchId = "";
+        if (!isEdit && selectedStaffCount > 1) {
+          const rawFirstId =
+            res?.tasks?.[0]?.TaskID ||
+            res?.tasks?.[0]?.ID ||
+            res?.task?.TaskID ||
+            res?.task?.ID ||
+            "";
+          if (rawFirstId) {
+            createdBatchId = getTaskBatchId(rawFirstId);
+          } else {
+            const matchedRecent = state.tasks
+              .filter((t) => t.tajuk === tajuk && t.tarikhAkhir === tarikhAkhir)
+              .sort((a, b) => b.id.localeCompare(a.id));
+            if (matchedRecent.length > 0) {
+              createdBatchId = getTaskBatchId(matchedRecent[0]);
+            }
+          }
+        }
+
+        if (!isEdit && selectedStaffCount > 1 && createdBatchId) {
+          openGroupShareModal(createdBatchId, "hebahan", savedPresetLabel, true);
+        } else {
+          showToast(
+            res?.message || (isEdit
+              ? "Tugasan berjaya dikemaskini!"
+              : `Tugasan berjaya diagihkan kepada ${selectedStaffCount} penerima!`),
+            "success"
+          );
+        }
       } catch (err) {
         showToast(err.message || "Ralat menyimpan tugasan.", "error");
       } finally {
@@ -2812,11 +3615,16 @@
 
     // ==================== EVENT LISTENERS & INISIALISASI ====================
     document.addEventListener("DOMContentLoaded", () => {
-      // Kesan pautan terus (?task=TaskID) daripada WhatsApp
+      // Kesan pautan terus kumpulan (?batch=BatchID) atau individu (?task=TaskID) daripada WhatsApp
       try {
         const urlParams = new URLSearchParams(window.location.search);
+        const linkedBatchId = (urlParams.get("batch") || "").trim();
         const linkedTaskId = (urlParams.get("task") || "").trim();
-        if (linkedTaskId) {
+        if (linkedBatchId) {
+          state.pendingBatchId = linkedBatchId;
+          const deepLinkNotice = document.getElementById("loginDeepLinkBox");
+          if (deepLinkNotice) deepLinkNotice.classList.remove("hidden");
+        } else if (linkedTaskId) {
           state.pendingTaskId = linkedTaskId;
           const deepLinkNotice = document.getElementById("loginDeepLinkBox");
           if (deepLinkNotice) deepLinkNotice.classList.remove("hidden");
@@ -2866,6 +3674,7 @@
       });
 
       document.getElementById("resetFilterBtn").addEventListener("click", () => {
+        state.activeBatchFilter = "";
         document.getElementById("searchTaskInput").value = "";
         document.getElementById("filterStaff").value = "";
         document.getElementById("filterClinic").value = "";
@@ -2879,8 +3688,11 @@
       document.getElementById("taskStaffSearch").addEventListener("input", renderTaskStaffCheckboxes);
       document.getElementById("taskStaffRoleFilter").addEventListener("change", renderTaskStaffCheckboxes);
       document.getElementById("taskStaffClinicFilter").addEventListener("change", renderTaskStaffCheckboxes);
+      document.getElementById("presetKetuaUnitBtn").addEventListener("click", () => selectRolePresetStaff("Ketua Unit"));
+      document.getElementById("presetAllStafBtn").addEventListener("click", () => selectRolePresetStaff("Staf"));
       document.getElementById("selectAllStaffBtn").addEventListener("click", selectAllVisibleStaff);
       document.getElementById("clearAllStaffBtn").addEventListener("click", clearAllSelectedStaff);
+      document.getElementById("groupShareLabelInput").addEventListener("input", refreshGroupShareModalUI);
       document.getElementById("taskForm").addEventListener("submit", handleTaskFormSubmit);
       document.getElementById("cancelEditTaskBtn").addEventListener("click", () => {
         resetTaskForm();
