@@ -370,7 +370,7 @@
           <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
               <h2 id="taskFormTitle" class="text-base font-extrabold text-slate-800">Cipta Tugasan Baru</h2>
-              <p id="taskFormSubtitle" class="text-xs text-slate-500">Agihkan tugasan kepada Ketua Unit atau Juru X-Ray</p>
+              <p id="taskFormSubtitle" class="text-xs text-slate-500">Agihkan tugasan kepada Penyelaras Daerah, Ketua Unit atau Juru X-Ray</p>
             </div>
             <button id="cancelEditTaskBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">
               Batal Edit
@@ -434,7 +434,8 @@
                       class="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 bg-white focus:border-primary-600 outline-none" />
                   </div>
                   <select id="taskStaffRoleFilter" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 focus:border-primary-600 outline-none">
-                    <option value="">Ketua Unit &amp; Staf</option>
+                    <option value="">Semua Peranan</option>
+                    <option value="Admin">Penyelaras Daerah Sahaja</option>
                     <option value="Ketua Unit">Ketua Unit Sahaja</option>
                     <option value="Staf">Staf Sahaja</option>
                   </select>
@@ -687,7 +688,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v2";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v3";
 
     // State Global
     const state = {
@@ -904,30 +905,41 @@
       return false;
     }
 
-    // Senarai pengguna yang boleh menerima agihan tugasan mengikut peranan semasa
-    function getAssignableUsers() {
-      const myEmail = String(state.currentUser?.emel || "").trim().toLowerCase();
+    function getShortRoleLabel(role) {
+      const norm = normalizeRole(role);
+      if (norm === "Admin") return "Penyelaras Daerah";
+      if (norm === "Ketua Unit") return "Ketua Unit";
+      return "Staf";
+    }
 
+    function sortUsersByHierarchy(list) {
+      const roleOrder = { "Admin": 1, "Ketua Unit": 2, "Staf": 3 };
+      return [...list].sort((a, b) => {
+        const rA = roleOrder[normalizeRole(a.peranan)] || 3;
+        const rB = roleOrder[normalizeRole(b.peranan)] || 3;
+        if (rA !== rB) return rA - rB;
+        return String(a.nama || "").localeCompare(String(b.nama || ""));
+      });
+    }
+
+    // Senarai pengguna yang boleh menerima agihan tugasan (Termasuk Penyelaras Daerah / Admin)
+    function getAssignableUsers() {
       if (isAdmin()) {
-        // Penyelaras Daerah boleh agih kepada semua Ketua Unit & Staf di seluruh daerah
-        return state.users.filter((u) => normalizeRole(u.peranan) !== "Admin");
+        // Penyelaras Daerah boleh agih kepada Penyelaras Daerah, Ketua Unit & Staf di seluruh daerah
+        return sortUsersByHierarchy(state.users);
       }
 
       if (isKetuaUnit()) {
         if (hasDistrictWideView()) {
-          // Ketua Unit skop daerah boleh agih kepada Staf & Ketua Unit klinik lain (kecuali Admin & diri sendiri)
-          return state.users.filter((u) => {
-            const uRole = normalizeRole(u.peranan);
-            const uEmail = String(u.emel || "").trim().toLowerCase();
-            return uRole !== "Admin" && uEmail !== myEmail;
-          });
+          // Ketua Unit skop daerah boleh agih kepada Penyelaras Daerah, Ketua Unit & Staf
+          return sortUsersByHierarchy(state.users);
         }
-        // Ketua Unit klinik spesifik boleh agih kepada Staf di bawah kliniknya sahaja
-        return state.users.filter((u) => {
+        // Ketua Unit klinik spesifik boleh agih kepada Penyelaras Daerah serta warga klinik seliaannya
+        const filtered = state.users.filter((u) => {
           const uRole = normalizeRole(u.peranan);
-          const uEmail = String(u.emel || "").trim().toLowerCase();
-          return uRole === "Staf" && uEmail !== myEmail && isSameClinicAsCurrentUser(u.klinik);
+          return uRole === "Admin" || isSameClinicAsCurrentUser(u.klinik);
         });
+        return sortUsersByHierarchy(filtered);
       }
 
       return [];
@@ -1295,11 +1307,10 @@
           document.getElementById("statTotalSub").textContent = `Tugasan unit (${clinicName})`;
           document.getElementById("performanceHeadingText").textContent = `Prestasi Unit (${clinicName})`;
 
-          roleFilter.value = "";
+          roleFilter.classList.remove("hidden");
           clinicFilter.value = "";
-          roleFilter.classList.add("hidden");
           clinicFilter.classList.add("hidden");
-          recipientGrid.className = "grid grid-cols-1 gap-2";
+          recipientGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
         }
       } else {
         filterStaff.value = "";
@@ -1589,14 +1600,12 @@
       const staffSet = new Set();
       const clinicSet = new Set();
 
-      state.users
-        .filter((u) => normalizeRole(u.peranan) !== "Admin")
-        .forEach((u) => {
-          if (hasDistrictWideView() || isSameClinicAsCurrentUser(u.klinik)) {
-            if (u.nama) staffSet.add(u.nama);
-            if (u.klinik) clinicSet.add(u.klinik);
-          }
-        });
+      state.users.forEach((u) => {
+        if (hasDistrictWideView() || isSameClinicAsCurrentUser(u.klinik)) {
+          if (u.nama) staffSet.add(u.nama);
+          if (u.klinik) clinicSet.add(u.klinik);
+        }
+      });
 
       state.tasks.forEach((t) => {
         if (t.namaStaf) staffSet.add(t.namaStaf);
@@ -1743,6 +1752,7 @@
               <div class="truncate flex items-center gap-1">
                 <i class="fa-solid fa-user-nurse text-primary-600 shrink-0"></i>
                 <span class="font-semibold truncate">${escapeHtml(t.namaStaf || "-")}</span>
+                ${ownerRole === "Admin" ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 shrink-0">PD</span>` : ""}
                 ${ownerRole === "Ketua Unit" ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 shrink-0">KU</span>` : ""}
               </div>
               <div class="truncate">
@@ -1906,12 +1916,12 @@
     // ==================== C) + CIPTA / EDIT TUGASAN ====================
     function getDefaultCreateSubtitle() {
       if (isAdmin()) {
-        return "Agihkan tugasan kepada Ketua Unit atau Juru X-Ray daerah";
+        return "Agihkan tugasan kepada Penyelaras Daerah, Ketua Unit atau Juru X-Ray daerah";
       }
       if (isKetuaUnit()) {
         return hasDistrictWideView()
-          ? "Agihkan tugasan kepada Juru X-Ray di seluruh daerah"
-          : `Agihkan tugasan kepada Juru X-Ray di ${state.currentUser?.klinik || "unit anda"}`;
+          ? "Agihkan tugasan kepada Penyelaras Daerah, Ketua Unit atau Juru X-Ray daerah"
+          : `Agihkan tugasan kepada Penyelaras Daerah atau staf di ${state.currentUser?.klinik || "unit anda"}`;
       }
       return "";
     }
@@ -1936,7 +1946,7 @@
       select.innerHTML = `<option value="">-- Pilih Penerima --</option>` +
         assignableUsers.map((u) =>
           `<option value="${escapeHtml(u.emel)}" data-nama="${escapeHtml(u.nama)}" data-klinik="${escapeHtml(u.klinik)}">
-            ${escapeHtml(u.nama)} [${escapeHtml(normalizeRole(u.peranan))}] (${escapeHtml(u.klinik || "Tiada Klinik")})
+            ${escapeHtml(u.nama)} [${escapeHtml(getShortRoleLabel(u.peranan))}] (${escapeHtml(u.klinik || "Tiada Klinik")})
           </option>`
         ).join("");
 
@@ -2011,9 +2021,12 @@
         const safeKey = escapeJsAttr(key);
         const isChecked = state.selectedStaffEmails.has(key);
         const uRole = normalizeRole(u.peranan);
-        const roleBadge = uRole === "Ketua Unit"
-          ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Ketua Unit</span>`
-          : `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Staf</span>`;
+        let roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Staf</span>`;
+        if (uRole === "Admin") {
+          roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">Penyelaras Daerah</span>`;
+        } else if (uRole === "Ketua Unit") {
+          roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Ketua Unit</span>`;
+        }
 
         return `
           <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${isChecked ? "bg-primary-50/90 border-primary-400" : "bg-white border-slate-200 hover:bg-slate-50"}">
@@ -2255,23 +2268,21 @@
       const role = getCurrentRole();
 
       if (role === "Admin" || (role === "Ketua Unit" && hasDistrictWideView())) {
-        state.users
-          .filter((u) => normalizeRole(u.peranan) !== "Admin")
-          .forEach((u) => {
-            if (u.nama) {
-              staffMap.set(u.nama, {
-                nama: u.nama,
-                klinik: u.klinik,
-                peranan: normalizeRole(u.peranan),
-                total: 0,
-                completed: 0,
-                overdue: 0
-              });
-            }
-          });
+        sortUsersByHierarchy(state.users).forEach((u) => {
+          if (u.nama) {
+            staffMap.set(u.nama, {
+              nama: u.nama,
+              klinik: u.klinik,
+              peranan: normalizeRole(u.peranan),
+              total: 0,
+              completed: 0,
+              overdue: 0
+            });
+          }
+        });
       } else if (role === "Ketua Unit") {
-        state.users
-          .filter((u) => normalizeRole(u.peranan) !== "Admin" && isSameClinicAsCurrentUser(u.klinik))
+        sortUsersByHierarchy(state.users)
+          .filter((u) => isSameClinicAsCurrentUser(u.klinik))
           .forEach((u) => {
             if (u.nama) {
               staffMap.set(u.nama, {
@@ -2334,9 +2345,14 @@
           else barColor = "bg-emerald-500";
         }
 
-        const kuBadge = isSupervisor() && s.peranan === "Ketua Unit"
-          ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 ml-1">Ketua Unit</span>`
-          : "";
+        let kuBadge = "";
+        if (isSupervisor()) {
+          if (s.peranan === "Admin") {
+            kuBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 ml-1">Penyelaras Daerah</span>`;
+          } else if (s.peranan === "Ketua Unit") {
+            kuBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 ml-1">Ketua Unit</span>`;
+          }
+        }
 
         return `
           <div>
