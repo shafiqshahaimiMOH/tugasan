@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sistem Tugasan Juru X-Ray - Unit Radiologi Daerah Jempol</title>
+  <title>Sistem Tugasan Juru X-Ray - Radiologi KA Daerah Jempol</title>
 
   <!-- Sokongan PWA Android & iOS -->
   <link rel="manifest" href="manifest.json" />
@@ -132,8 +132,13 @@
         </div>
         <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Sistem Tugasan Juru X-Ray</h1>
         <p class="text-xs font-medium text-primary-700 bg-primary-50 px-3 py-1 rounded-full mt-1.5">
-          Unit Radiologi Daerah Jempol
+          Radiologi KA Daerah Jempol
         </p>
+      </div>
+
+      <div id="loginDeepLinkBox" class="hidden mb-4 p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold flex items-center gap-2">
+        <i class="fa-brands fa-whatsapp text-emerald-600 text-base shrink-0"></i>
+        <span>Sila log masuk untuk terus membuka tugasan daripada pautan WhatsApp.</span>
       </div>
 
       <div id="loginErrorBox" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2">
@@ -639,7 +644,7 @@
         <!-- Senarai Pengguna Mengikut Peranan -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Senarai Akaun Unit Radiologi</h2>
+            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Senarai Akaun Radiologi KA</h2>
             <span id="staffTotalBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700">0 Akaun</span>
           </div>
 
@@ -688,7 +693,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v3";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v4";
+    const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
     const state = {
@@ -698,6 +704,7 @@
       activeTab: "dashboard",
       editingTaskId: null,
       editingUserId: null,
+      pendingTaskId: null,
       selectedStaffEmails: new Set(),
       calendarYear: new Date().getFullYear(),
       calendarMonth: new Date().getMonth(),
@@ -1405,8 +1412,10 @@
 
         saveCachedData();
         renderAll();
+        handlePendingDeepLink();
       } catch (err) {
         showToast(err.message || "Gagal memuatkan data terkini.", "error");
+        handlePendingDeepLink();
       } finally {
         refreshIcon.classList.remove("fa-spin");
         if (!silent) hideLoading();
@@ -1510,15 +1519,22 @@
             badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">Hari Ini</span>`;
           }
 
+          const safeId = escapeJsAttr(t.id);
           return `
-            <div onclick="switchTab('tugasan')" class="p-3 rounded-xl border ${overdue > 0 ? "border-red-300 bg-red-50/70" : "border-slate-100 bg-slate-50"} flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
+            <div onclick="focusTaskCard('${safeId}', false)" class="p-3 rounded-xl border ${overdue > 0 ? "border-red-300 bg-red-50/70" : "border-slate-100 bg-slate-50"} flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
               <div class="min-w-0">
                 <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.tajuk)}</p>
                 <p class="text-[11px] text-slate-500 truncate mt-0.5">
                   <i class="fa-solid fa-user text-[10px] mr-1"></i>${escapeHtml(t.namaStaf)} &bull; ${escapeHtml(formatDisplayDate(t.tarikhAkhir))}
                 </p>
               </div>
-              <div class="shrink-0">${badge}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badge}
+                <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi ke WhatsApp"
+                  class="w-7 h-7 rounded-lg bg-emerald-500 active:bg-emerald-600 text-white flex items-center justify-center shadow-xs transition">
+                  <i class="fa-brands fa-whatsapp text-xs"></i>
+                </button>
+              </div>
             </div>
           `;
         }).join("");
@@ -1704,7 +1720,7 @@
         const ownerRole = ownerUser ? normalizeRole(ownerUser.peranan) : "";
 
         return `
-          <article class="rounded-2xl p-4 ${cardStyle} transition">
+          <article data-task-id="${escapeHtml(t.id)}" class="rounded-2xl p-4 ${cardStyle} transition-all duration-500">
             <div class="flex items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200">
@@ -1770,7 +1786,7 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70">
-              <div class="flex-1 max-w-[190px]">
+              <div class="flex-1 min-w-0 max-w-[175px]">
                 ${canEditStatus ? `
                   <select onchange="updateTaskStatus('${safeId}', this.value)"
                     class="w-full px-2.5 py-1.5 rounded-xl border text-xs font-bold outline-none ${statusColors[t.status] || statusColors.Pending}">
@@ -1785,17 +1801,118 @@
                 `}
               </div>
 
-              ${t.pautanFail ? `
-                <a href="${escapeHtml(t.pautanFail)}" target="_blank" rel="noopener noreferrer"
-                  class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 active:bg-blue-100">
-                  <i class="fa-brands fa-google-drive"></i>
-                  <span>Fail Drive</span>
-                </a>
-              ` : ""}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${t.pautanFail ? `
+                  <a href="${escapeHtml(t.pautanFail)}" target="_blank" rel="noopener noreferrer" title="Buka Fail Google Drive"
+                    class="px-2.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 active:bg-blue-100 transition">
+                    <i class="fa-brands fa-google-drive text-sm"></i>
+                    <span class="hidden sm:inline">Drive</span>
+                  </a>
+                ` : ""}
+                <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi Pautan Tugasan ke WhatsApp"
+                  class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                  <span>WhatsApp</span>
+                </button>
+              </div>
             </div>
           </article>
         `;
       }).join("");
+    }
+
+    // ==================== KONGSI PAUTAN WHATSAPP & DEEP LINK ====================
+    function getCleanAppBaseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function shareTaskWhatsApp(taskId, evt) {
+      if (evt) evt.stopPropagation();
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+
+      const taskUrl = `${getCleanAppBaseUrl()}?task=${encodeURIComponent(task.id)}`;
+      const overdueDays = getOverdueDays(task);
+      const statusText = overdueDays > 0
+        ? `${task.status} (Lewat ${overdueDays} hari)`
+        : task.status;
+
+      const lines = [
+        `*[TUGASAN ${UNIT_TITLE_WA}]*`,
+        ``,
+        `📌 *Tajuk:* ${task.tajuk}`,
+        `📂 *Kategori:* ${task.kategori}`,
+        `👤 *Penerima:* ${task.namaStaf || "-"} (${task.klinik || "-"})`,
+        `⚡ *Keutamaan:* ${task.keutamaan}`,
+        `📅 *Tarikh Akhir:* ${formatDisplayDate(task.tarikhAkhir)}`,
+        `📊 *Status:* ${statusText}`
+      ];
+
+      if (task.huraian) {
+        lines.push(`📝 *Butiran:* ${task.huraian}`);
+      }
+      if (task.pautanFail) {
+        lines.push(`📎 *Fail Drive:* ${task.pautanFail}`);
+      }
+      lines.push(``, `🔗 *Buka & Kemaskini Tugasan:*`, taskUrl);
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+      const link = document.createElement("a");
+      link.href = waUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function focusTaskCard(taskId, fromDeepLink = false) {
+      const found = state.tasks.find((t) => t.id === taskId);
+      if (!found) {
+        if (fromDeepLink) {
+          showToast("Tugasan daripada pautan tiada dalam senarai seliaan atau akaun anda.", "info");
+        }
+        return;
+      }
+
+      // Reset penapis supaya kad tugasan sasaran pasti dipaparkan
+      document.getElementById("searchTaskInput").value = "";
+      document.getElementById("filterStaff").value = "";
+      document.getElementById("filterClinic").value = "";
+      document.getElementById("filterStatus").value = "";
+
+      switchTab("tugasan");
+      renderTasksList();
+
+      setTimeout(() => {
+        const cards = Array.from(document.querySelectorAll("[data-task-id]"));
+        const cardEl = cards.find((el) => el.getAttribute("data-task-id") === found.id);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          cardEl.classList.add("ring-4", "ring-emerald-500", "ring-offset-2");
+          setTimeout(() => {
+            cardEl.classList.remove("ring-4", "ring-emerald-500", "ring-offset-2");
+          }, 3800);
+        }
+        if (fromDeepLink) {
+          showToast(`Membuka tugasan: ${found.tajuk}`, "info");
+        }
+      }, 180);
+    }
+
+    function handlePendingDeepLink() {
+      if (!state.pendingTaskId || !state.currentUser) return;
+      const targetId = state.pendingTaskId;
+      state.pendingTaskId = null;
+
+      const deepLinkNotice = document.getElementById("loginDeepLinkBox");
+      if (deepLinkNotice) deepLinkNotice.classList.add("hidden");
+
+      try {
+        window.history.replaceState({}, document.title, getCleanAppBaseUrl());
+      } catch {}
+
+      focusTaskCard(targetId, true);
     }
 
     async function updateTaskStatus(taskId, newStatus) {
@@ -2472,8 +2589,9 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">Lewat ${overdue}h</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">${escapeHtml(t.status)}</span>`;
 
+        const safeId = escapeJsAttr(t.id);
         return `
-          <div class="p-2.5 rounded-xl border ${overdue > 0 ? "border-red-300 bg-red-50/60" : "border-slate-100 bg-slate-50"} flex items-center justify-between gap-2">
+          <div onclick="focusTaskCard('${safeId}', false)" class="p-2.5 rounded-xl border ${overdue > 0 ? "border-red-300 bg-red-50/60" : "border-slate-100 bg-slate-50"} flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.tajuk)}</p>
               <p class="text-[11px] text-slate-500 truncate">${escapeHtml(formatDisplayDate(t.tarikhAkhir))} &bull; ${escapeHtml(t.namaStaf)}</p>
@@ -2694,6 +2812,17 @@
 
     // ==================== EVENT LISTENERS & INISIALISASI ====================
     document.addEventListener("DOMContentLoaded", () => {
+      // Kesan pautan terus (?task=TaskID) daripada WhatsApp
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const linkedTaskId = (urlParams.get("task") || "").trim();
+        if (linkedTaskId) {
+          state.pendingTaskId = linkedTaskId;
+          const deepLinkNotice = document.getElementById("loginDeepLinkBox");
+          if (deepLinkNotice) deepLinkNotice.classList.remove("hidden");
+        }
+      } catch {}
+
       // Daftar Service Worker PWA
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch((err) => {
