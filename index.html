@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sistem Tugasan Juru X-Ray - Radiologi Kesihatan Awam Daerah Jempol</title>
+  <title>Sistem Tugasan Juru X-Ray - Radiologi KA Daerah Jempol</title>
 
   <!-- Sokongan PWA Android & iOS -->
   <link rel="manifest" href="manifest.json" />
@@ -86,6 +86,28 @@
       scrollbar-width: none;
     }
   </style>
+  <script>
+    function handleAppLogoError(imgEl, isHeader) {
+      const candidates = ["logo.png", "Icon.png", "LOGO.png", "icon.jpg", "logo.jpg", "icon.jpeg", "logo.jpeg"];
+      const step = Number(imgEl.dataset.fallbackStep || "0");
+      if (step < candidates.length) {
+        imgEl.dataset.fallbackStep = String(step + 1);
+        imgEl.src = candidates[step];
+        return;
+      }
+      imgEl.classList.add("hidden");
+      if (isHeader && imgEl.parentElement) {
+        imgEl.parentElement.classList.remove("bg-white", "p-0.5");
+        imgEl.parentElement.classList.add("bg-white/15");
+      } else if (imgEl.parentElement) {
+        imgEl.parentElement.classList.remove("bg-white", "p-1");
+        imgEl.parentElement.classList.add("bg-primary-50", "border-primary-200");
+      }
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.classList.remove("hidden");
+      }
+    }
+  </script>
 </head>
 <body class="antialiased select-none">
 
@@ -155,7 +177,7 @@
           <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Pilih Jenis Mesej WhatsApp</label>
           <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
             <button type="button" id="btnModeHebahan" onclick="setGroupShareMode('hebahan')"
-              class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-xs">
+              class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm">
               <i class="fa-solid fa-bullhorn"></i>
               <span>Hebahan Baru</span>
             </button>
@@ -214,8 +236,10 @@
   <section id="loginView" class="min-h-dvh flex flex-col justify-center px-5 py-8 bg-gradient-to-br from-primary-800 via-primary-700 to-cyan-800">
     <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-16 h-16 rounded-2xl bg-primary-50 border border-primary-200 flex items-center justify-center text-primary-700 text-3xl shadow-sm mb-3">
-          <i class="fa-solid fa-x-ray"></i>
+        <div class="w-20 h-20 rounded-2xl bg-white p-1 border border-slate-200/80 flex items-center justify-center text-primary-700 text-3xl shadow-md overflow-hidden mb-3">
+          <img src="icon.png" alt="Logo Radiologi KA Daerah Jempol" class="w-full h-full object-contain rounded-xl"
+            onerror="handleAppLogoError(this, false)" />
+          <i class="fa-solid fa-x-ray hidden"></i>
         </div>
         <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">Sistem Tugasan Juru X-Ray</h1>
         <p class="text-xs font-medium text-primary-700 bg-primary-50 px-3 py-1 rounded-full mt-1.5">
@@ -283,8 +307,10 @@
     <header class="sticky top-0 z-30 bg-primary-800 text-white shadow-md safe-top px-4 pb-3">
       <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-x-ray text-lg"></i>
+          <div class="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            <img src="icon.png" alt="Logo Aplikasi" class="w-full h-full object-contain rounded-lg"
+              onerror="handleAppLogoError(this, true)" />
+            <i class="fa-solid fa-x-ray text-lg hidden"></i>
           </div>
           <div class="min-w-0">
             <h1 id="headerTitle" class="text-sm font-bold truncate leading-tight">Dashboard</h1>
@@ -415,7 +441,7 @@
         <!-- Suis Mod Paparan Individu vs Kumpulan (Khusus Penyelia) -->
         <div id="taskViewToggleWrap" class="hidden bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
           <button type="button" id="viewModeIndividualBtn" onclick="setTaskViewMode('individual')"
-            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs">
+            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-sm">
             <i class="fa-solid fa-user-check"></i>
             <span>Ikut Individu</span>
           </button>
@@ -1685,7 +1711,7 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 ${badge}
                 <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi ke WhatsApp"
-                  class="w-7 h-7 rounded-lg bg-emerald-500 active:bg-emerald-600 text-white flex items-center justify-center shadow-xs transition">
+                  class="w-7 h-7 rounded-lg bg-emerald-500 active:bg-emerald-600 text-white flex items-center justify-center shadow-sm transition">
                   <i class="fa-brands fa-whatsapp text-xs"></i>
                 </button>
               </div>
@@ -1893,10 +1919,10 @@
       if (!indBtn || !grpBtn) return;
 
       if (state.taskViewMode === "group") {
-        grpBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs";
+        grpBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-sm";
         indBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50";
       } else {
-        indBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-xs";
+        indBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-sm";
         grpBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50";
       }
 
@@ -2485,10 +2511,10 @@
       const btnHebahan = document.getElementById("btnModeHebahan");
       const btnFollowup = document.getElementById("btnModeFollowup");
       if (mode === "followup") {
-        btnFollowup.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-xs";
+        btnFollowup.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-teal-800 shadow-sm";
         btnHebahan.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
       } else {
-        btnHebahan.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-xs";
+        btnHebahan.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-700 shadow-sm";
         btnFollowup.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
       }
 
