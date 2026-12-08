@@ -232,6 +232,83 @@
     </div>
   </div>
 
+  <!-- MODAL TUKAR KATA LALUAN SENDIRI (SEMUA PERANAN PENGGUNA) -->
+  <div id="changePasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4 py-6">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-gradient-to-r from-primary-800 to-teal-700 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-key text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold truncate">Tukar Kata Laluan</h3>
+            <p id="changePwdUserSubtitle" class="text-[11px] text-primary-100 truncate">Kemaskini kata laluan akaun anda</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeChangePasswordModal()" class="w-8 h-8 rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Borang Tukar Kata Laluan -->
+      <form id="changePasswordForm" class="p-5 space-y-3.5">
+        <div id="changePwdErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-start gap-2">
+          <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+          <span id="changePwdErrorText">Ralat menukar kata laluan.</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kata Laluan Semasa *</label>
+          <div class="relative">
+            <input id="currentPasswordInput" type="password" required autocomplete="current-password" placeholder="Masukkan kata laluan semasa"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-primary-600 outline-none transition" />
+            <button type="button" onclick="togglePwdFieldVisibility('currentPasswordInput', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kata Laluan Baharu *</label>
+          <div class="relative">
+            <input id="newPasswordInput" type="password" required minlength="4" autocomplete="new-password" placeholder="Minimum 4 aksara"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-primary-600 outline-none transition" />
+            <button type="button" onclick="togglePwdFieldVisibility('newPasswordInput', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Sahkan Kata Laluan Baharu *</label>
+          <div class="relative">
+            <input id="confirmNewPasswordInput" type="password" required minlength="4" autocomplete="new-password" placeholder="Taip semula kata laluan baharu"
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-primary-600 outline-none transition" />
+            <button type="button" onclick="togglePwdFieldVisibility('confirmNewPasswordInput', this)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeChangePasswordModal()"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 active:bg-slate-200">
+            Batal
+          </button>
+          <button id="changePwdSubmitBtn" type="submit"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary-700 hover:bg-primary-800 active:bg-primary-900 shadow-md shadow-primary-700/20 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Simpan Kata Laluan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== SKRIN LOG MASUK ==================== -->
   <section id="loginView" class="min-h-dvh flex flex-col justify-center px-5 py-8 bg-gradient-to-br from-primary-800 via-primary-700 to-cyan-800">
     <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
@@ -324,9 +401,13 @@
           <span id="headerRoleBadge" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-white whitespace-nowrap">
             Staf
           </span>
+          <button id="changePwdHeaderBtn" type="button" title="Tukar Kata Laluan Sendiri"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 active:bg-white/25 flex items-center justify-center transition">
+            <i class="fa-solid fa-key text-xs sm:text-sm"></i>
+          </button>
           <button id="refreshBtn" type="button" title="Muat Semula Data"
-            class="w-9 h-9 rounded-xl bg-white/10 active:bg-white/25 flex items-center justify-center transition">
-            <i id="refreshIcon" class="fa-solid fa-rotate text-sm"></i>
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 active:bg-white/25 flex items-center justify-center transition">
+            <i id="refreshIcon" class="fa-solid fa-rotate text-xs sm:text-sm"></i>
           </button>
           <button id="logoutBtn" type="button" title="Log Keluar"
             class="px-2.5 h-9 rounded-xl bg-red-500/90 active:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -342,13 +423,20 @@
 
       <!-- ===== TAB A: DASHBOARD ===== -->
       <div id="tab-dashboard" class="tab-panel space-y-4">
-        <!-- Lencana Skop Akses Semasa -->
-        <div id="scopeBanner" class="bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <i id="scopeBannerIcon" class="fa-solid fa-shield-halved text-primary-600 text-sm shrink-0"></i>
+        <!-- Lencana Skop Akses Semasa & Pintasan Tukar Kata Laluan -->
+        <div id="scopeBanner" class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-slate-200/80 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-1">
+              <i id="scopeBannerIcon" class="fa-solid fa-shield-halved text-primary-600 text-xs shrink-0"></i>
+              <span id="scopeRolePill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700">Peranan</span>
+            </div>
             <p id="scopeBannerText" class="text-xs font-semibold text-slate-700 truncate">Skop Pemantauan</p>
           </div>
-          <span id="scopeRolePill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 shrink-0">Peranan</span>
+          <button type="button" onclick="openChangePasswordModal()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-200/80 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+            <i class="fa-solid fa-key text-primary-700 text-xs"></i>
+            <span>Tukar Password</span>
+          </button>
         </div>
 
         <!-- Kad 2x2 -->
@@ -1367,6 +1455,7 @@
         if (!ok) return;
       }
 
+      closeChangePasswordModal();
       clearUserSession();
       state.currentUser = null;
       state.users = [];
@@ -1381,6 +1470,127 @@
       document.getElementById("loginView").classList.remove("hidden");
       document.getElementById("loginPassword").value = "";
       if (!skipConfirm) showToast("Anda telah log keluar.", "info");
+    }
+
+    // ==================== TUKAR KATA LALUAN SENDIRI ====================
+    function resetPwdFieldVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = "password";
+      const icon = input.parentElement?.querySelector("button i");
+      if (icon) {
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+      }
+    }
+
+    function togglePwdFieldVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      const icon = btnEl?.querySelector("i");
+      if (!input || !icon) return;
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+      } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+      }
+    }
+
+    function openChangePasswordModal() {
+      if (!state.currentUser) return;
+      const form = document.getElementById("changePasswordForm");
+      if (form) form.reset();
+
+      ["currentPasswordInput", "newPasswordInput", "confirmNewPasswordInput"].forEach(resetPwdFieldVisibility);
+
+      const errBox = document.getElementById("changePwdErrorBox");
+      if (errBox) errBox.classList.add("hidden");
+
+      const subtitle = document.getElementById("changePwdUserSubtitle");
+      if (subtitle) {
+        subtitle.textContent = `${state.currentUser.nama || "Pengguna"} (${state.currentUser.emel || ""})`;
+      }
+
+      const modal = document.getElementById("changePasswordModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById("changePasswordModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleChangePasswordSubmit(e) {
+      e.preventDefault();
+      if (!state.currentUser?.emel) return;
+
+      const currentPassword = document.getElementById("currentPasswordInput").value.trim();
+      const newPassword = document.getElementById("newPasswordInput").value.trim();
+      const confirmPassword = document.getElementById("confirmNewPasswordInput").value.trim();
+      const errBox = document.getElementById("changePwdErrorBox");
+      const errText = document.getElementById("changePwdErrorText");
+
+      const showModalError = (msg) => {
+        errText.textContent = msg;
+        errBox.classList.remove("hidden");
+      };
+
+      errBox.classList.add("hidden");
+
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        showModalError("Sila lengkapkan kesemua ruangan kata laluan.");
+        return;
+      }
+
+      if (newPassword.length < 4) {
+        showModalError("Kata laluan baharu mestilah sekurang-kurangnya 4 aksara.");
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showModalError("Kata laluan baharu dan pengesahan kata laluan tidak sepadan.");
+        return;
+      }
+
+      if (currentPassword === newPassword) {
+        showModalError("Kata laluan baharu mestilah berbeza daripada kata laluan semasa.");
+        return;
+      }
+
+      showLoading("Mengemaskini kata laluan...");
+      try {
+        const res = await callAPI(
+          "changeOwnPassword",
+          {
+            emel: state.currentUser.emel,
+            email: state.currentUser.emel,
+            kataLaluanSemasa: currentPassword,
+            currentPassword: currentPassword,
+            kataLaluanBaharu: newPassword,
+            newPassword: newPassword
+          },
+          ["changePassword"]
+        );
+
+        if (isUnknownAction(res)) {
+          throw new Error("Sila kemaskini Code.gs terkini (New version) di Google Apps Script untuk mengaktifkan fungsi ini.");
+        }
+
+        if (!isApiSuccess(res)) {
+          throw new Error(res?.message || res?.error || "Gagal menukar kata laluan.");
+        }
+
+        closeChangePasswordModal();
+        showToast(res?.message || "Kata laluan anda berjaya dikemaskini!", "success");
+      } catch (err) {
+        showModalError(err.message || "Ralat berhubung dengan pelayan.");
+      } finally {
+        hideLoading();
+      }
     }
 
     function applyRoleLayoutUI() {
@@ -3677,8 +3887,10 @@
         }
       });
 
-      // Borang login & butang header
+      // Borang login, tukar kata laluan sendiri & butang header
       document.getElementById("loginForm").addEventListener("submit", handleLogin);
+      document.getElementById("changePwdHeaderBtn").addEventListener("click", openChangePasswordModal);
+      document.getElementById("changePasswordForm").addEventListener("submit", handleChangePasswordSubmit);
       document.getElementById("logoutBtn").addEventListener("click", () => handleLogout(false));
       document.getElementById("refreshBtn").addEventListener("click", () => fetchAllData(false));
 
