@@ -202,7 +202,7 @@
             <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pratonton Mesej (Boleh Edit)</label>
             <span id="groupShareStatsPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">0/0 Selesai</span>
           </div>
-          <textarea id="groupSharePreview" rows="8"
+          <textarea id="groupSharePreview" rows="10"
             class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-xs leading-relaxed text-slate-700 select-text"></textarea>
           <p class="text-[11px] text-slate-400 mt-1 leading-snug">
             <i class="fa-solid fa-wand-magic-sparkles mr-1 text-teal-600"></i>Apabila penerima menekan pautan ini, aplikasi akan membuka kad tugasan milik akaun masing-masing secara automatik.
@@ -936,7 +936,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v5";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v6";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -1314,12 +1314,19 @@
       return d.toLocaleDateString("ms-MY", { day: "2-digit", month: "short", year: "numeric" });
     }
 
+    function normalizeCategory(cat) {
+      const c = String(cat || "").trim();
+      if (!c) return "Pentadbiran";
+      if (c.toLowerCase() === "lencana tld") return "Lencana RPL";
+      return c;
+    }
+
     function normalizeTask(t) {
       return {
         id: String(t.ID ?? t.id ?? t.TaskID ?? t.taskId ?? ""),
         tajuk: String(t.Tajuk ?? t.tajuk ?? t.Title ?? t.title ?? ""),
         huraian: String(t.Huraian ?? t.huraian ?? t.Description ?? t.description ?? ""),
-        kategori: String(t.Kategori ?? t.kategori ?? t.Category ?? t.category ?? "Pentadbiran"),
+        kategori: normalizeCategory(t.Kategori ?? t.kategori ?? t.Category ?? t.category),
         namaStaf: String(t.NamaStaf ?? t.namaStaf ?? t.Staf ?? t.staf ?? t.AssignedTo ?? t.Nama ?? ""),
         emelStaf: String(t.EmelStaf ?? t.emelStaf ?? t.Emel ?? t.emel ?? t.Email ?? ""),
         klinik: String(t.Klinik ?? t.klinik ?? t.Clinic ?? ""),
@@ -2648,22 +2655,44 @@
       const batchUrl = `${getCleanAppBaseUrl()}?batch=${encodeURIComponent(batchId)}`;
       const targetLabel = (groupLabel || "").trim() || detectGroupLabel(batchTasks);
 
+      const total = batchTasks.length;
+      const completedList = batchTasks.filter((t) => t.status === "Completed");
+      const inProgressList = batchTasks.filter((t) => t.status === "In Progress");
+      const pendingOnlyList = batchTasks.filter((t) => t.status === "Pending");
+      const incompleteCount = pendingOnlyList.length + inProgressList.length;
+
+      const appendPendingAndInProgressLists = (linesArr) => {
+        if (pendingOnlyList.length > 0) {
+          linesArr.push(``, `⏳ *Status Pending (${pendingOnlyList.length}):*`);
+          pendingOnlyList.forEach((t, idx) => {
+            linesArr.push(`${idx + 1}. ${t.namaStaf || "-"} (${t.klinik || "-"})`);
+          });
+        }
+
+        if (inProgressList.length > 0) {
+          linesArr.push(``, `🔄 *Status In Progress (${inProgressList.length}):*`);
+          inProgressList.forEach((t, idx) => {
+            linesArr.push(`${idx + 1}. ${t.namaStaf || "-"} (${t.klinik || "-"})`);
+          });
+        }
+      };
+
       if (mode === "followup") {
-        const total = batchTasks.length;
-        const completedList = batchTasks.filter((t) => t.status === "Completed");
-        const pendingList = batchTasks.filter((t) => t.status !== "Completed");
         const pct = total > 0 ? Math.round((completedList.length / total) * 100) : 0;
-        const maxOverdue = pendingList.reduce((mx, t) => Math.max(mx, getOverdueDays(t)), 0);
+        const activeList = [...pendingOnlyList, ...inProgressList];
+        const maxOverdue = activeList.reduce((mx, t) => Math.max(mx, getOverdueDays(t)), 0);
         const daysLeft = getDaysUntilDue(rep);
 
         let dueSuffix = "";
-        if (pendingList.length > 0) {
+        if (incompleteCount > 0) {
           if (maxOverdue > 0) dueSuffix = ` ⚠️ *(Lewat ${maxOverdue} hari)*`;
           else if (daysLeft === 0) dueSuffix = ` ⏰ *(Tarikh Akhir Hari Ini)*`;
         }
 
         const lines = [
-          `*[STATUS TUGASAN KUMPULAN - ${UNIT_TITLE_WA}]*`,
+          `*[FOLLOW-UP TUGASAN - ${UNIT_TITLE_WA}]*`,
+          ``,
+          `Assalamualaikum & Salam Sejahtera, mohon perhatian staf berikut untuk menyelesaikan dan mengemaskini status tugasan:`,
           ``,
           `👥 *Sasaran:* ${targetLabel}`,
           `📌 *Tajuk:* ${rep.tajuk}`,
@@ -2671,21 +2700,21 @@
           `📊 *Kemajuan:* ${completedList.length}/${total} Selesai (${pct}%)`
         ];
 
-        if (completedList.length > 0) {
-          lines.push(``, `✅ *Selesai (${completedList.length}):*`);
-          completedList.forEach((t) => {
-            lines.push(`• ${t.namaStaf || "-"} (${t.klinik || "-"})`);
-          });
-        }
-
-        if (pendingList.length > 0) {
-          lines.push(``, `⏳ *Belum Selesai (${pendingList.length}):*`);
-          pendingList.forEach((t) => {
-            lines.push(`• ${t.namaStaf || "-"} (${t.klinik || "-"}) - _${t.status}_`);
-          });
-          lines.push(``, `🔗 *Pautan kemaskini tugasan masing-masing:*`, batchUrl);
+        if (incompleteCount > 0) {
+          appendPendingAndInProgressLists(lines);
+          lines.push(
+            ``,
+            `🔗 *Sila klik pautan di bawah untuk kemaskini status tugasan masing-masing:*`,
+            batchUrl
+          );
         } else {
-          lines.push(``, `🎉 *Terima kasih! Semua penerima telah menyelesaikan tugasan ini.*`, ``, `🔗 *Pautan rujukan tugasan:*`, batchUrl);
+          lines.push(
+            ``,
+            `🎉 *Terima kasih! Semua penerima telah menyelesaikan tugasan ini.*`,
+            ``,
+            `🔗 *Pautan rujukan tugasan:*`,
+            batchUrl
+          );
         }
 
         return lines.join("\n");
@@ -2694,6 +2723,8 @@
       // Mod Lalai: "hebahan" (Hebahan Tugasan Baru)
       const lines = [
         `*[HEBAHAN TUGASAN - ${UNIT_TITLE_WA}]*`,
+        ``,
+        `Assalamualaikum & Salam Sejahtera, mohon perhatian dan tindakan staf terlibat bagi tugasan berikut:`,
         ``,
         `👥 *Sasaran:* ${targetLabel}`,
         `📌 *Tajuk:* ${rep.tajuk}`,
@@ -2707,7 +2738,23 @@
       if (rep.pautanFail) {
         lines.push(`📎 *Fail Drive:* ${rep.pautanFail}`);
       }
-      lines.push(``, `🔗 *Klik untuk buka & kemaskini tugasan anda:*`, batchUrl);
+
+      if (incompleteCount > 0) {
+        appendPendingAndInProgressLists(lines);
+        lines.push(
+          ``,
+          `🔗 *Klik pautan di bawah untuk buka & kemaskini status tugasan anda:*`,
+          batchUrl
+        );
+      } else {
+        lines.push(
+          ``,
+          `✅ *Semua penerima telah menyelesaikan tugasan ini.*`,
+          ``,
+          `🔗 *Pautan rujukan tugasan:*`,
+          batchUrl
+        );
+      }
 
       return lines.join("\n");
     }
@@ -3249,7 +3296,9 @@
       document.getElementById("taskFormId").value = task.id;
       document.getElementById("taskTajuk").value = task.tajuk;
       document.getElementById("taskHuraian").value = task.huraian;
-      document.getElementById("taskKategori").value = task.kategori;
+      const katSelect = document.getElementById("taskKategori");
+      katSelect.value = normalizeCategory(task.kategori);
+      if (!katSelect.value) katSelect.value = "Pentadbiran";
       document.getElementById("taskKeutamaan").value = task.keutamaan;
 
       // Mod Edit: Papar dropdown tunggal (1 pemilik kad sahaja), sembunyi checkbox pukal
