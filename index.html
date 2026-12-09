@@ -309,6 +309,91 @@
     </div>
   </div>
 
+  <!-- MODAL SENARAI TUGASAN & STAF MENGIKUT KATEGORI DASHBOARD (JUMLAH / AKTIF / SELESAI / LEWAT) -->
+  <div id="dashboardCategoryModal" onclick="handleDashModalBackdropClick(event)"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm px-3.5 py-5">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden">
+      <!-- Header Modal Dinamik -->
+      <div id="dashModalHeader" class="px-5 py-4 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i id="dashModalIcon" class="fa-solid fa-layer-group text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="dashModalTitle" class="text-sm font-extrabold truncate">Senarai Semua Tugasan</h3>
+            <p id="dashModalSubtitle" class="text-[11px] text-white/80 truncate">0 tugasan &bull; 0 staf terlibat</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDashboardCategoryModal()"
+          class="w-8 h-8 rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Bar Kawalan Kategori, Mod Paparan & Carian -->
+      <div class="px-4 pt-3.5 pb-3 bg-slate-50 border-b border-slate-200/80 space-y-2.5 shrink-0">
+        <!-- Pil Penukar Pantas 4 Kategori -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" id="dashPillAll" onclick="setDashboardModalCategory('all')"
+            class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition truncate">
+            Jumlah (0)
+          </button>
+          <button type="button" id="dashPillActive" onclick="setDashboardModalCategory('active')"
+            class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition truncate">
+            Aktif (0)
+          </button>
+          <button type="button" id="dashPillCompleted" onclick="setDashboardModalCategory('completed')"
+            class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition truncate">
+            Selesai (0)
+          </button>
+          <button type="button" id="dashPillOverdue" onclick="setDashboardModalCategory('overdue')"
+            class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition truncate">
+            Lewat (0)
+          </button>
+        </div>
+
+        <!-- Suis Senarai Tugasan vs Ringkasan Ikut Staf -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/75 p-1 rounded-xl">
+          <button type="button" id="dashViewTasksBtn" onclick="setDashboardModalView('tasks')"
+            class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-800 shadow-sm">
+            <i class="fa-solid fa-list-check text-primary-700"></i>
+            <span id="dashViewTasksLabel">Senarai Tugasan (0)</span>
+          </button>
+          <button type="button" id="dashViewStaffBtn" onclick="setDashboardModalView('staff')"
+            class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800">
+            <i class="fa-solid fa-user-nurse text-primary-700"></i>
+            <span id="dashViewStaffLabel">Ikut Staf (0)</span>
+          </button>
+        </div>
+
+        <!-- Carian Pantas Dalam Modal -->
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input id="dashModalSearchInput" type="search" placeholder="Cari tugasan, nama staf atau klinik..."
+            class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white focus:border-primary-600 outline-none text-xs" />
+        </div>
+      </div>
+
+      <!-- Senarai Kandungan (Boleh Tatal) -->
+      <div id="dashModalBodyList" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-slate-50/40"></div>
+
+      <!-- Footer Tindakan -->
+      <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="closeDashboardCategoryModal()"
+          class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 active:bg-slate-200">
+          Tutup
+        </button>
+        <button type="button" onclick="jumpToTasksTabFromDashboardModal()"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary-700 hover:bg-primary-800 active:bg-primary-900 shadow-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+          <span>Buka di Tab Tugasan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== SKRIN LOG MASUK ==================== -->
   <section id="loginView" class="min-h-dvh flex flex-col justify-center px-5 py-8 bg-gradient-to-br from-primary-800 via-primary-700 to-cyan-800">
     <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-8">
@@ -439,51 +524,79 @@
           </button>
         </div>
 
-        <!-- Kad 2x2 -->
+        <!-- Kad 2x2 (Boleh Diklik Untuk Lihat Senarai Tugasan & Staf) -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <button type="button" onclick="openDashboardCategoryModal('all')"
+            class="text-left w-full bg-white hover:bg-slate-50/80 rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-slate-300 active:scale-[0.98] transition cursor-pointer group">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-500 uppercase">Jumlah</span>
-              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-slate-200/80 flex items-center justify-center text-sm transition">
                 <i class="fa-solid fa-layer-group"></i>
               </span>
             </div>
             <p id="statTotal" class="text-2xl font-extrabold text-slate-800 mt-2">0</p>
-            <p id="statTotalSub" class="text-[11px] text-slate-400 mt-0.5">Semua tugasan</p>
-          </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <p id="statTotalSub" class="text-[11px] text-slate-400 truncate">Semua tugasan</p>
+              <span class="text-[10px] font-bold text-slate-500 flex items-center gap-0.5 shrink-0">
+                <span>Lihat</span>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              </span>
+            </div>
+          </button>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <button type="button" onclick="openDashboardCategoryModal('active')"
+            class="text-left w-full bg-white hover:bg-cyan-50/40 rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-cyan-300 active:scale-[0.98] transition cursor-pointer group">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-cyan-700 uppercase">Aktif</span>
-              <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-sm">
+              <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 group-hover:bg-cyan-100 flex items-center justify-center text-sm transition">
                 <i class="fa-solid fa-spinner"></i>
               </span>
             </div>
             <p id="statActive" class="text-2xl font-extrabold text-cyan-700 mt-2">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Belum selesai</p>
-          </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <p class="text-[11px] text-slate-400 truncate">Belum selesai</p>
+              <span class="text-[10px] font-bold text-cyan-700 flex items-center gap-0.5 shrink-0">
+                <span>Lihat</span>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              </span>
+            </div>
+          </button>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <button type="button" onclick="openDashboardCategoryModal('completed')"
+            class="text-left w-full bg-white hover:bg-emerald-50/40 rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-emerald-300 active:scale-[0.98] transition cursor-pointer group">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-700 uppercase">Selesai</span>
-              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 flex items-center justify-center text-sm transition">
                 <i class="fa-solid fa-circle-check"></i>
               </span>
             </div>
             <p id="statCompleted" class="text-2xl font-extrabold text-emerald-700 mt-2">0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Completed</p>
-          </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <p class="text-[11px] text-slate-400 truncate">Completed</p>
+              <span class="text-[10px] font-bold text-emerald-700 flex items-center gap-0.5 shrink-0">
+                <span>Lihat</span>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              </span>
+            </div>
+          </button>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200 bg-red-50/30">
+          <button type="button" onclick="openDashboardCategoryModal('overdue')"
+            class="text-left w-full bg-white hover:bg-red-50/60 rounded-2xl p-4 shadow-sm border border-red-200 bg-red-50/30 hover:border-red-400 active:scale-[0.98] transition cursor-pointer group">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-red-700 uppercase">Lewat</span>
-              <span class="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-sm">
+              <span class="w-8 h-8 rounded-xl bg-red-100 text-red-600 group-hover:bg-red-200/80 flex items-center justify-center text-sm transition">
                 <i class="fa-solid fa-clock"></i>
               </span>
             </div>
             <p id="statOverdue" class="text-2xl font-extrabold text-red-600 mt-2">0</p>
-            <p class="text-[11px] text-red-500 mt-0.5">Melepasi tarikh</p>
-          </div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <p class="text-[11px] text-red-500 truncate">Melepasi tarikh</p>
+              <span class="text-[10px] font-bold text-red-600 flex items-center gap-0.5 shrink-0">
+                <span>Lihat</span>
+                <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              </span>
+            </div>
+          </button>
         </div>
 
         <!-- Carta Donat Status & Keutamaan -->
@@ -576,6 +689,7 @@
             </select>
             <select id="filterStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none">
               <option value="">Semua Status</option>
+              <option value="Active">Aktif (Belum Selesai)</option>
               <option value="Pending">Pending</option>
               <option value="In Progress">In Progress</option>
               <option value="Completed">Completed</option>
@@ -936,7 +1050,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v6";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v7";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -956,6 +1070,12 @@
       groupShare: {
         batchId: "",
         mode: "hebahan"
+      },
+      dashModal: {
+        isOpen: false,
+        category: "all",
+        view: "tasks",
+        search: ""
       },
       selectedStaffEmails: new Set(),
       calendarYear: new Date().getFullYear(),
@@ -1463,6 +1583,7 @@
       }
 
       closeChangePasswordModal();
+      closeDashboardCategoryModal();
       clearUserSession();
       state.currentUser = null;
       state.users = [];
@@ -1937,7 +2058,404 @@
         }).join("");
       }
 
+      if (state.dashModal.isOpen) {
+        renderDashboardCategoryModalContent();
+      }
+
       renderCharts();
+    }
+
+    // ==================== MODAL KATEGORI DASHBOARD (JUMLAH / AKTIF / SELESAI / LEWAT) ====================
+    function getTasksForDashboardCategory(category) {
+      const all = state.tasks || [];
+      if (category === "active") {
+        return all.filter((t) => t.status !== "Completed");
+      }
+      if (category === "completed") {
+        return all.filter((t) => t.status === "Completed");
+      }
+      if (category === "overdue") {
+        return all.filter((t) => getOverdueDays(t) > 0);
+      }
+      return [...all];
+    }
+
+    function openDashboardCategoryModal(category = "all") {
+      state.dashModal.isOpen = true;
+      state.dashModal.category = category;
+      state.dashModal.view = "tasks";
+      state.dashModal.search = "";
+
+      const searchInput = document.getElementById("dashModalSearchInput");
+      if (searchInput) searchInput.value = "";
+
+      renderDashboardCategoryModalContent();
+
+      const modal = document.getElementById("dashboardCategoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function handleDashModalBackdropClick(evt) {
+      if (evt && evt.target && evt.target.id === "dashboardCategoryModal") {
+        closeDashboardCategoryModal();
+      }
+    }
+
+    function closeDashboardCategoryModal() {
+      state.dashModal.isOpen = false;
+      const modal = document.getElementById("dashboardCategoryModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function setDashboardModalCategory(category) {
+      state.dashModal.category = category;
+      renderDashboardCategoryModalContent();
+    }
+
+    function setDashboardModalView(viewMode) {
+      state.dashModal.view = viewMode === "staff" ? "staff" : "tasks";
+      renderDashboardCategoryModalContent();
+    }
+
+    function openTaskFromDashboardModal(taskId) {
+      closeDashboardCategoryModal();
+      focusTaskCard(taskId, false);
+    }
+
+    function filterStaffFromDashboardModal(staffName) {
+      const cat = state.dashModal.category;
+      closeDashboardCategoryModal();
+
+      state.taskViewMode = "individual";
+      state.activeBatchFilter = "";
+      document.getElementById("searchTaskInput").value = "";
+      document.getElementById("filterClinic").value = "";
+
+      const statusMap = {
+        all: "",
+        active: "Active",
+        completed: "Completed",
+        overdue: "Overdue"
+      };
+      document.getElementById("filterStatus").value = statusMap[cat] || "";
+
+      if (isSupervisor() && staffName && staffName !== "Tidak Ditetapkan") {
+        const staffSelect = document.getElementById("filterStaff");
+        const hasOpt = Array.from(staffSelect.options).some((o) => o.value === staffName);
+        staffSelect.value = hasOpt ? staffName : "";
+      } else {
+        document.getElementById("filterStaff").value = "";
+      }
+
+      switchTab("tugasan");
+      updateTaskViewToggleUI();
+      renderTasksList();
+    }
+
+    function jumpToTasksTabFromDashboardModal() {
+      const cat = state.dashModal.category;
+      const q = (document.getElementById("dashModalSearchInput")?.value || "").trim();
+      closeDashboardCategoryModal();
+
+      state.taskViewMode = "individual";
+      state.activeBatchFilter = "";
+      document.getElementById("searchTaskInput").value = q;
+      document.getElementById("filterStaff").value = "";
+      document.getElementById("filterClinic").value = "";
+
+      const statusMap = {
+        all: "",
+        active: "Active",
+        completed: "Completed",
+        overdue: "Overdue"
+      };
+      document.getElementById("filterStatus").value = statusMap[cat] || "";
+
+      switchTab("tugasan");
+      updateTaskViewToggleUI();
+      renderTasksList();
+    }
+
+    function renderDashboardCategoryModalContent() {
+      const cat = state.dashModal.category;
+      const view = state.dashModal.view;
+      const query = (document.getElementById("dashModalSearchInput")?.value || "").trim().toLowerCase();
+
+      const countAll = state.tasks.length;
+      const countActive = state.tasks.filter((t) => t.status !== "Completed").length;
+      const countCompleted = state.tasks.filter((t) => t.status === "Completed").length;
+      const countOverdue = state.tasks.filter((t) => getOverdueDays(t) > 0).length;
+
+      // Kemas kini label & gaya 4 pil kategori
+      const pillConfigs = [
+        { id: "dashPillAll", key: "all", label: `Jumlah (${countAll})`, activeCls: "bg-slate-800 text-white border-slate-800 shadow-sm", idleCls: "bg-white text-slate-600 border-slate-200 hover:bg-slate-100" },
+        { id: "dashPillActive", key: "active", label: `Aktif (${countActive})`, activeCls: "bg-cyan-700 text-white border-cyan-700 shadow-sm", idleCls: "bg-white text-cyan-700 border-cyan-200 hover:bg-cyan-50" },
+        { id: "dashPillCompleted", key: "completed", label: `Selesai (${countCompleted})`, activeCls: "bg-emerald-700 text-white border-emerald-700 shadow-sm", idleCls: "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50" },
+        { id: "dashPillOverdue", key: "overdue", label: `Lewat (${countOverdue})`, activeCls: "bg-red-600 text-white border-red-600 shadow-sm", idleCls: "bg-white text-red-600 border-red-200 hover:bg-red-50" }
+      ];
+
+      pillConfigs.forEach((p) => {
+        const el = document.getElementById(p.id);
+        if (!el) return;
+        el.textContent = p.label;
+        el.className = `py-1.5 px-2 rounded-xl text-[11px] font-bold border transition truncate ${cat === p.key ? p.activeCls : p.idleCls}`;
+      });
+
+      // Konfigurasi warna & tajuk header mengikut kategori
+      const metaMap = {
+        all: {
+          title: "Semua Tugasan (Jumlah)",
+          icon: "fa-solid fa-layer-group text-base",
+          headerCls: "px-5 py-4 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between gap-3 shrink-0"
+        },
+        active: {
+          title: "Tugasan Aktif (Belum Selesai)",
+          icon: "fa-solid fa-spinner text-base",
+          headerCls: "px-5 py-4 bg-gradient-to-r from-cyan-700 to-teal-700 text-white flex items-center justify-between gap-3 shrink-0"
+        },
+        completed: {
+          title: "Tugasan Selesai (Completed)",
+          icon: "fa-solid fa-circle-check text-base",
+          headerCls: "px-5 py-4 bg-gradient-to-r from-emerald-700 to-teal-700 text-white flex items-center justify-between gap-3 shrink-0"
+        },
+        overdue: {
+          title: "Tugasan Lewat (Melepasi Tarikh)",
+          icon: "fa-solid fa-clock text-base",
+          headerCls: "px-5 py-4 bg-gradient-to-r from-red-700 to-rose-600 text-white flex items-center justify-between gap-3 shrink-0"
+        }
+      };
+
+      const meta = metaMap[cat] || metaMap.all;
+      document.getElementById("dashModalHeader").className = meta.headerCls;
+      document.getElementById("dashModalIcon").className = meta.icon;
+      document.getElementById("dashModalTitle").textContent = meta.title;
+
+      // Ambil & tapis senarai tugasan bagi kategori ini
+      let catTasks = getTasksForDashboardCategory(cat);
+      if (query) {
+        catTasks = catTasks.filter((t) => {
+          const hay = `${t.tajuk} ${t.huraian} ${t.kategori} ${t.namaStaf} ${t.klinik} ${t.status}`.toLowerCase();
+          return hay.includes(query);
+        });
+      }
+
+      // Susun: tugasan lewat dahulu, kemudian tarikh akhir terawal
+      catTasks.sort((a, b) => {
+        const oa = getOverdueDays(a);
+        const ob = getOverdueDays(b);
+        if (oa > 0 && ob === 0) return -1;
+        if (ob > 0 && oa === 0) return 1;
+        const da = parseLocalDate(a.tarikhAkhir)?.getTime() || 9999999999999;
+        const db = parseLocalDate(b.tarikhAkhir)?.getTime() || 9999999999999;
+        return da - db;
+      });
+
+      // Kumpulkan mengikut Staf
+      const staffGroupsMap = new Map();
+      catTasks.forEach((t) => {
+        const key = (t.emelStaf || t.namaStaf || "tidak_ditetapkan").trim().toLowerCase();
+        if (!staffGroupsMap.has(key)) {
+          const matchedUser = state.users.find(
+            (u) =>
+              (t.emelStaf && u.emel.toLowerCase() === t.emelStaf.trim().toLowerCase()) ||
+              (t.namaStaf && u.nama.toLowerCase() === t.namaStaf.trim().toLowerCase())
+          );
+          staffGroupsMap.set(key, {
+            nama: t.namaStaf || matchedUser?.nama || "Tidak Ditetapkan",
+            klinik: t.klinik || matchedUser?.klinik || "-",
+            peranan: matchedUser ? normalizeRole(matchedUser.peranan) : "",
+            tasks: []
+          });
+        }
+        staffGroupsMap.get(key).tasks.push(t);
+      });
+
+      const staffGroups = Array.from(staffGroupsMap.values()).sort((a, b) => {
+        if (b.tasks.length !== a.tasks.length) return b.tasks.length - a.tasks.length;
+        return a.nama.localeCompare(b.nama);
+      });
+
+      // Kemas kini subtitle & label tab suis
+      document.getElementById("dashModalSubtitle").textContent =
+        `${catTasks.length} tugasan • ${staffGroups.length} staf terlibat`;
+      document.getElementById("dashViewTasksLabel").textContent = `Senarai Tugasan (${catTasks.length})`;
+      document.getElementById("dashViewStaffLabel").textContent = `Ikut Staf (${staffGroups.length})`;
+
+      const btnTasks = document.getElementById("dashViewTasksBtn");
+      const btnStaff = document.getElementById("dashViewStaffBtn");
+      if (view === "staff") {
+        btnStaff.className = "py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-800 shadow-sm";
+        btnTasks.className = "py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
+      } else {
+        btnTasks.className = "py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-800 shadow-sm";
+        btnStaff.className = "py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-800";
+      }
+
+      const bodyEl = document.getElementById("dashModalBodyList");
+      if (catTasks.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
+            <i class="fa-solid fa-clipboard-check text-3xl text-slate-300 mb-2"></i>
+            <p class="text-xs font-bold text-slate-500">Tiada rekod tugasan atau staf dalam kategori ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const prioColors = {
+        Tinggi: "bg-red-100 text-red-700",
+        Sederhana: "bg-amber-100 text-amber-800",
+        Rendah: "bg-slate-100 text-slate-600"
+      };
+
+      const renderStatusBadge = (t) => {
+        const od = getOverdueDays(t);
+        if (t.status === "Completed") {
+          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Completed</span>`;
+        }
+        if (od > 0) {
+          return `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-600 text-white">Lewat ${od}h</span>`;
+        }
+        if (t.status === "In Progress") {
+          return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">In Progress</span>`;
+        }
+        return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pending</span>`;
+      };
+
+      // MOD PAPARAN 1: SENARAI TUGASAN & STAF
+      if (view === "tasks") {
+        bodyEl.innerHTML = catTasks.map((t) => {
+          const od = getOverdueDays(t);
+          const safeId = escapeJsAttr(t.id);
+          const ownerUser = state.users.find(
+            (u) => u.emel.toLowerCase() === String(t.emelStaf || "").trim().toLowerCase()
+          );
+          const ownerRole = ownerUser ? normalizeRole(ownerUser.peranan) : "";
+          const roleChip = ownerRole === "Admin"
+            ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-100 text-purple-700 shrink-0">PD</span>`
+            : ownerRole === "Ketua Unit"
+              ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 shrink-0">KU</span>`
+              : "";
+
+          return `
+            <div onclick="openTaskFromDashboardModal('${safeId}')"
+              class="p-3 rounded-2xl bg-white border ${od > 0 ? "border-red-300 bg-red-50/40" : "border-slate-200/90"} hover:border-primary-400 shadow-sm cursor-pointer active:scale-[0.99] transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200">
+                    ${escapeHtml(t.kategori)}
+                  </span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioColors[t.keutamaan] || prioColors.Sederhana}">
+                    ${escapeHtml(t.keutamaan)}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${renderStatusBadge(t)}
+                  <button type="button" onclick="shareTaskWhatsApp('${safeId}', event)" title="Kongsi ke WhatsApp"
+                    class="w-7 h-7 rounded-lg bg-emerald-500 active:bg-emerald-600 text-white flex items-center justify-center shadow-sm transition">
+                    <i class="fa-brands fa-whatsapp text-xs"></i>
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-xs font-extrabold text-slate-800 mt-2 leading-snug">${escapeHtml(t.tajuk)}</p>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
+                <div class="flex items-center gap-1 min-w-0 truncate">
+                  <i class="fa-solid fa-user-nurse text-primary-600 text-[10px] shrink-0"></i>
+                  <span class="font-bold text-slate-700 truncate">${escapeHtml(t.namaStaf || "-")}</span>
+                  ${roleChip}
+                  <span class="text-slate-400">&bull;</span>
+                  <span class="text-slate-500 truncate">${escapeHtml(t.klinik || "-")}</span>
+                </div>
+                <div class="shrink-0 text-[10px] ${od > 0 ? "text-red-600 font-bold" : "text-slate-500 font-semibold"}">
+                  <i class="fa-regular fa-calendar mr-0.5"></i>${escapeHtml(formatDisplayDate(t.tarikhAkhir))}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      // MOD PAPARAN 2: RINGKASAN IKUT STAF & SENARAI TUGASAN MEREKA
+      bodyEl.innerHTML = staffGroups.map((sg) => {
+        const pendingCnt = sg.tasks.filter((t) => t.status === "Pending").length;
+        const progressCnt = sg.tasks.filter((t) => t.status === "In Progress").length;
+        const completedCnt = sg.tasks.filter((t) => t.status === "Completed").length;
+        const overdueCnt = sg.tasks.filter((t) => getOverdueDays(t) > 0).length;
+        const safeStaffName = escapeJsAttr(sg.nama);
+
+        let roleBadge = "";
+        if (sg.peranan === "Admin") {
+          roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 border border-purple-200">Penyelaras</span>`;
+        } else if (sg.peranan === "Ketua Unit") {
+          roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">Ketua Unit</span>`;
+        } else if (sg.peranan === "Staf") {
+          roleBadge = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Staf</span>`;
+        }
+
+        const subSummaryParts = [];
+        if (pendingCnt > 0) subSummaryParts.push(`${pendingCnt} Pending`);
+        if (progressCnt > 0) subSummaryParts.push(`${progressCnt} In Progress`);
+        if (completedCnt > 0) subSummaryParts.push(`${completedCnt} Selesai`);
+        if (overdueCnt > 0) subSummaryParts.push(`${overdueCnt} Lewat`);
+
+        const taskRowsHtml = sg.tasks.map((t) => {
+          const safeId = escapeJsAttr(t.id);
+          const od = getOverdueDays(t);
+          return `
+            <div onclick="openTaskFromDashboardModal('${safeId}')"
+              class="p-2 rounded-xl bg-slate-50 hover:bg-primary-50/60 border ${od > 0 ? "border-red-200" : "border-slate-200/70"} flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] transition">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.tajuk)}</p>
+                <p class="text-[10px] text-slate-500 truncate mt-0.5">
+                  ${escapeHtml(t.kategori)} &bull; Akhir: <span class="${od > 0 ? "text-red-600 font-bold" : ""}">${escapeHtml(formatDisplayDate(t.tarikhAkhir))}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${renderStatusBadge(t)}
+                <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(sg.nama)}</p>
+                  ${roleBadge}
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                  <i class="fa-solid fa-hospital text-[10px] text-primary-600 mr-1"></i>${escapeHtml(sg.klinik)}
+                  ${subSummaryParts.length > 0 ? ` &bull; ${escapeHtml(subSummaryParts.join(" / "))}` : ""}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-800 border border-primary-200">
+                  ${sg.tasks.length} Tugasan
+                </span>
+                ${isSupervisor() ? `
+                  <button type="button" onclick="filterStaffFromDashboardModal('${safeStaffName}')" title="Tapis Staf Ini di Tab Tugasan"
+                    class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">
+                    Tapis
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              ${taskRowsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderCharts() {
@@ -2221,6 +2739,8 @@
         if (clinicFilter && t.klinik !== clinicFilter) return false;
         if (statusFilter === "Overdue") {
           if (getOverdueDays(t) <= 0) return false;
+        } else if (statusFilter === "Active") {
+          if (t.status === "Completed") return false;
         } else if (statusFilter && t.status !== statusFilter) {
           return false;
         }
@@ -3953,6 +4473,9 @@
           switchTab(tab);
         });
       });
+
+      // Carian dalam modal kategori Dashboard
+      document.getElementById("dashModalSearchInput").addEventListener("input", renderDashboardCategoryModalContent);
 
       // Carian & penapis tugasan
       ["searchTaskInput", "filterStaff", "filterClinic", "filterStatus", "sortTasks"].forEach((id) => {
