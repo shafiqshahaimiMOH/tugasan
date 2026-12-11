@@ -1009,6 +1009,54 @@
 
           <div id="usersList" class="space-y-2.5"></div>
         </div>
+
+        <!-- Sejarah Log Masuk Semua Akaun (Khusus Penyelaras Daerah) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-primary-700 text-sm"></i>
+              <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Sejarah Log Masuk Pengguna</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="loginLogsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 Rekod</span>
+              <button type="button" onclick="exportLoginLogsCSV()" title="Muat Turun Fail CSV Rekod Login"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-700 border border-emerald-200 text-[11px] font-bold flex items-center gap-1 transition">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Penapis Sejarah Login -->
+          <div class="space-y-2">
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+              <input id="searchLoginLogInput" type="search" placeholder="Cari nama, emel atau klinik..."
+                class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-primary-600 outline-none text-xs" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select id="filterLoginLogStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none text-xs">
+                <option value="">Semua Status</option>
+                <option value="Berjaya">Berjaya Sahaja</option>
+                <option value="Gagal">Gagal Sahaja</option>
+              </select>
+              <div class="flex items-center gap-1">
+                <input id="filterLoginLogDate" type="date"
+                  class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none text-xs" />
+                <button id="clearLoginLogDateBtn" type="button" title="Papar Semua Tarikh"
+                  class="hidden px-2.5 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold shrink-0">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Senarai Log Masuk -->
+          <div id="loginLogsList" class="max-h-[440px] overflow-y-auto space-y-2 pr-0.5"></div>
+        </div>
       </div>
 
     </main>
@@ -1050,7 +1098,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v8";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v9";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -1058,6 +1106,7 @@
       currentUser: null,
       users: [],
       tasks: [],
+      loginLogs: [],
       activeTab: "dashboard",
       taskViewMode: "group",
       activeBatchFilter: "",
@@ -1377,6 +1426,22 @@
     }
 
     // ==================== NORMALISASI DATA & TARIKH ====================
+    function normalizeLoginLog(l) {
+      if (!l) return null;
+      return {
+        logId: String(l.LogID ?? l.logId ?? ""),
+        tarikh: toYMD(l.Tarikh ?? l.tarikh ?? ""),
+        masa: String(l.Masa ?? l.masa ?? "-").trim(),
+        userId: String(l.UserID ?? l.userId ?? "-").trim(),
+        nama: String(l.Nama ?? l.nama ?? "-").trim(),
+        emel: String(l.Emel ?? l.emel ?? "-").trim(),
+        peranan: String(l.Peranan ?? l.peranan ?? "-").trim(),
+        klinik: String(l.Klinik ?? l.klinik ?? "-").trim(),
+        jenisSesi: String(l.JenisSesi ?? l.jenisSesi ?? "Log Masuk Manual").trim(),
+        status: String(l.Status ?? l.status ?? "Berjaya").trim()
+      };
+    }
+
     function normalizeUser(u) {
       if (!u) return null;
       return {
@@ -1504,7 +1569,8 @@
           ownerEmel: state.currentUser?.emel || "",
           ownerRole: getCurrentRole(),
           users: state.users,
-          tasks: state.tasks
+          tasks: state.tasks,
+          loginLogs: isAdmin() ? state.loginLogs : []
         }));
       } catch {}
     }
@@ -1522,6 +1588,9 @@
         }
         if (Array.isArray(parsed.users)) state.users = parsed.users.map(normalizeUser);
         if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks.map(normalizeTask);
+        if (isAdmin() && Array.isArray(parsed.loginLogs)) {
+          state.loginLogs = parsed.loginLogs.map(normalizeLoginLog).filter(Boolean);
+        }
       } catch {}
     }
 
@@ -1588,6 +1657,7 @@
       state.currentUser = null;
       state.users = [];
       state.tasks = [];
+      state.loginLogs = [];
       state.taskViewMode = "group";
       state.activeBatchFilter = "";
       state.expandedBatches.clear();
@@ -1864,7 +1934,7 @@
     }
 
     // ==================== MUAT DATA DARI GAS ====================
-    async function fetchAllData(silent = false) {
+    async function fetchAllData(silent = false, isAppOpen = false) {
       const refreshIcon = document.getElementById("refreshIcon");
       refreshIcon.classList.add("fa-spin");
       if (!silent) showLoading("Memuat turun data terkini...");
@@ -1873,7 +1943,8 @@
         let res = await postToGAS({
           action: "getData",
           emel: state.currentUser?.emel || "",
-          peranan: state.currentUser?.peranan || ""
+          peranan: state.currentUser?.peranan || "",
+          isAppOpen: Boolean(isAppOpen)
         });
 
         if (res && res.success === false && String(res.message || "").toLowerCase().includes("sesi")) {
@@ -1931,6 +2002,11 @@
             );
           }
           state.tasks = normalized;
+        }
+
+        const rawLogs = res?.loginLogs || res?.data?.loginLogs;
+        if (isAdmin() && Array.isArray(rawLogs)) {
+          state.loginLogs = rawLogs.map(normalizeLoginLog).filter(Boolean);
         }
 
         saveCachedData();
@@ -2002,6 +2078,7 @@
       }
       if (isAdmin()) {
         renderUsersList();
+        renderLoginLogsList();
       }
       renderDashboard();
       renderTasksList();
@@ -4531,6 +4608,124 @@
       }
     }
 
+    // ==================== SEJARAH LOG MASUK PENGGUNA (KHUSUS ADMIN) ====================
+    function getFilteredLoginLogs() {
+      const q = (document.getElementById("searchLoginLogInput")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("filterLoginLogStatus")?.value || "";
+      const dateFilter = document.getElementById("filterLoginLogDate")?.value || "";
+
+      const clearDateBtn = document.getElementById("clearLoginLogDateBtn");
+      if (clearDateBtn) {
+        clearDateBtn.classList.toggle("hidden", !dateFilter);
+      }
+
+      return (state.loginLogs || []).filter((log) => {
+        if (statusFilter && log.status !== statusFilter) return false;
+        if (dateFilter && log.tarikh !== dateFilter) return false;
+        if (q) {
+          const hay = `${log.nama} ${log.emel} ${log.klinik} ${log.peranan} ${log.jenisSesi}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderLoginLogsList() {
+      const container = document.getElementById("loginLogsList");
+      const badgeEl = document.getElementById("loginLogsCountBadge");
+      if (!container || !badgeEl) return;
+
+      const filtered = getFilteredLoginLogs();
+      badgeEl.textContent = `${filtered.length} Rekod`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+            <i class="fa-solid fa-clock-rotate-left text-2xl text-slate-300 mb-1.5"></i>
+            <p class="text-xs font-semibold text-slate-500">Tiada rekod log masuk ditemui.</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Rekod akan disimpan secara automatik dalam tab LoginLogs setiap kali pengguna log masuk.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((log) => {
+        const isSuccess = log.status === "Berjaya";
+        const normRole = log.peranan && log.peranan !== "-" ? normalizeRole(log.peranan) : "";
+        let rolePill = "";
+        if (normRole === "Admin") {
+          rolePill = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-purple-100 text-purple-700">PD</span>`;
+        } else if (normRole === "Ketua Unit") {
+          rolePill = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">KU</span>`;
+        } else if (normRole === "Staf") {
+          rolePill = `<span class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-teal-100 text-teal-800">Staf</span>`;
+        }
+
+        const statusBadge = isSuccess
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0"><i class="fa-solid fa-check mr-0.5"></i>Berjaya</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 shrink-0"><i class="fa-solid fa-xmark mr-0.5"></i>Gagal</span>`;
+
+        const isAuto = String(log.jenisSesi || "").toLowerCase().includes("auto");
+        const sessionBadge = isAuto
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Sesi Auto</span>`
+          : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Manual</span>`;
+
+        return `
+          <div class="p-3 rounded-xl border ${isSuccess ? "border-slate-200/80 bg-slate-50" : "border-red-200 bg-red-50/50"} space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(log.nama !== "-" ? log.nama : log.emel)}</p>
+                  ${rolePill}
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(log.emel)}${log.klinik && log.klinik !== "-" ? ` &bull; ${escapeHtml(log.klinik)}` : ""}</p>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60 text-[11px] text-slate-600">
+              <div class="flex items-center gap-2 font-semibold">
+                <span><i class="fa-regular fa-calendar text-primary-600 mr-1"></i>${escapeHtml(formatDisplayDate(log.tarikh))}</span>
+                <span><i class="fa-regular fa-clock text-primary-600 mr-1"></i>${escapeHtml(log.masa)}</span>
+              </div>
+              ${sessionBadge}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportLoginLogsCSV() {
+      const logs = getFilteredLoginLogs();
+      if (logs.length === 0) {
+        showToast("Tiada rekod log masuk untuk dieksport.", "info");
+        return;
+      }
+
+      const headers = ["LogID", "Tarikh", "Masa", "UserID", "Nama", "Emel", "Peranan", "Klinik", "JenisSesi", "Status"];
+      const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+      const csvRows = [
+        headers.join(","),
+        ...logs.map((l) =>
+          [l.logId, l.tarikh, l.masa, l.userId, l.nama, l.emel, l.peranan, l.klinik, l.jenisSesi, l.status]
+            .map(escapeCsv)
+            .join(",")
+        )
+      ];
+
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Rekod_Login_Radiologi_Jempol_${toYMD(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Fail CSV sejarah log masuk berjaya dimuat turun.", "success");
+    }
+
     // ==================== EVENT LISTENERS & INISIALISASI ====================
     document.addEventListener("DOMContentLoaded", () => {
       // Kesan pautan terus kumpulan (?batch=BatchID) atau individu (?task=TaskID) daripada WhatsApp
@@ -4648,10 +4843,17 @@
         renderCalendar();
       });
 
-      // Borang akaun pengguna
+      // Borang akaun pengguna & penapis sejarah log masuk
       document.getElementById("userPeranan").addEventListener("change", toggleKetuaUnitHint);
       document.getElementById("userForm").addEventListener("submit", handleUserFormSubmit);
       document.getElementById("cancelEditUserBtn").addEventListener("click", resetUserForm);
+      document.getElementById("searchLoginLogInput").addEventListener("input", renderLoginLogsList);
+      document.getElementById("filterLoginLogStatus").addEventListener("change", renderLoginLogsList);
+      document.getElementById("filterLoginLogDate").addEventListener("change", renderLoginLogsList);
+      document.getElementById("clearLoginLogDateBtn").addEventListener("click", () => {
+        document.getElementById("filterLoginLogDate").value = "";
+        renderLoginLogsList();
+      });
 
       // Set tarikh mula default
       document.getElementById("taskTarikhMula").value = toYMD(new Date());
@@ -4662,7 +4864,7 @@
       if (savedUser && savedUser.emel) {
         state.currentUser = savedUser;
         enterApp();
-        fetchAllData(true);
+        fetchAllData(true, true);
       }
     });
   </script>
