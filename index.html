@@ -639,17 +639,17 @@
 
       <!-- ===== TAB B: TUGASAN ===== -->
       <div id="tab-tugasan" class="tab-panel hidden space-y-3">
-        <!-- Suis Mod Paparan Individu vs Kumpulan (Khusus Penyelia) -->
+        <!-- Suis Mod Paparan Kumpulan (Default) vs Individu (Khusus Penyelia) -->
         <div id="taskViewToggleWrap" class="hidden bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
-          <button type="button" id="viewModeIndividualBtn" onclick="setTaskViewMode('individual')"
-            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-sm">
-            <i class="fa-solid fa-user-check"></i>
-            <span>Ikut Individu</span>
-          </button>
           <button type="button" id="viewModeGroupBtn" onclick="setTaskViewMode('group')"
-            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50">
+            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 bg-primary-700 text-white shadow-sm">
             <i class="fa-solid fa-users-viewfinder"></i>
             <span>Ikut Kumpulan</span>
+          </button>
+          <button type="button" id="viewModeIndividualBtn" onclick="setTaskViewMode('individual')"
+            class="py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Ikut Individu</span>
           </button>
         </div>
 
@@ -696,7 +696,7 @@
               <option value="Overdue">Lewat (Overdue)</option>
             </select>
             <select id="sortTasks" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 outline-none">
-              <option value="dueAsc">Susun: Tarikh Akhir (Terawal)</option>
+              <option value="dueAsc">Susun: Tarikh Akhir Terdekat</option>
               <option value="dueDesc">Susun: Tarikh Akhir (Terkini)</option>
               <option value="staffAsc" class="staff-sort-opt">Susun: Nama Staf (A-Z)</option>
               <option value="staffDesc" class="staff-sort-opt">Susun: Nama Staf (Z-A)</option>
@@ -1050,7 +1050,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v7";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v8";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -1059,7 +1059,7 @@
       users: [],
       tasks: [],
       activeTab: "dashboard",
-      taskViewMode: "individual",
+      taskViewMode: "group",
       activeBatchFilter: "",
       expandedBatches: new Set(),
       editingTaskId: null,
@@ -1588,7 +1588,7 @@
       state.currentUser = null;
       state.users = [];
       state.tasks = [];
-      state.taskViewMode = "individual";
+      state.taskViewMode = "group";
       state.activeBatchFilter = "";
       state.expandedBatches.clear();
       state.groupLabelPreset = "";
@@ -1855,6 +1855,8 @@
       shell.classList.remove("hidden");
       shell.classList.add("flex");
 
+      state.taskViewMode = isSupervisor() ? "group" : "individual";
+      state.activeBatchFilter = "";
       applyRoleLayoutUI();
       loadCachedData();
       renderAll();
@@ -1905,6 +1907,9 @@
             state.currentUser = { ...state.currentUser, ...me };
             saveUserSession(state.currentUser);
             if (prevRole !== getCurrentRole() || prevClinic !== state.currentUser.klinik) {
+              if (prevRole === "Staf" && isSupervisor()) {
+                state.taskViewMode = "group";
+              }
               applyRoleLayoutUI();
             } else {
               document.getElementById("headerUserName").textContent = state.currentUser.nama || state.currentUser.emel;
@@ -2242,8 +2247,11 @@
         });
       }
 
-      // Susun: tugasan lewat dahulu, kemudian tarikh akhir terawal
+      // Susun: tugasan belum selesai mengikut tarikh akhir terdekat di atas, tugasan selesai 100% di bawah sekali
       catTasks.sort((a, b) => {
+        const aDone = a.status === "Completed";
+        const bDone = b.status === "Completed";
+        if (aDone !== bDone) return aDone ? 1 : -1;
         const oa = getOverdueDays(a);
         const ob = getOverdueDays(b);
         if (oa > 0 && ob === 0) return -1;
@@ -2751,12 +2759,25 @@
         return true;
       });
 
+      const prioOrder = { Tinggi: 1, Sederhana: 2, Rendah: 3 };
+
       list.sort((a, b) => {
+        // 1. Tugasan yang telah selesai 100% (Completed) sentiasa diturunkan ke bahagian paling bawah
+        const aDone = a.status === "Completed";
+        const bDone = b.status === "Completed";
+        if (aDone !== bDone) return aDone ? 1 : -1;
+
+        // 2. Keutamaan tugasan belum selesai: menghampiri tarikh akhir (atau lewat) di bahagian paling atas
         if (sortMode === "staffAsc") return a.namaStaf.localeCompare(b.namaStaf);
         if (sortMode === "staffDesc") return b.namaStaf.localeCompare(a.namaStaf);
         const da = parseLocalDate(a.tarikhAkhir)?.getTime() || 9999999999999;
         const db = parseLocalDate(b.tarikhAkhir)?.getTime() || 9999999999999;
-        return sortMode === "dueDesc" ? db - da : da - db;
+        if (da !== db) {
+          return sortMode === "dueDesc" ? db - da : da - db;
+        }
+        const pa = prioOrder[a.keutamaan] || 2;
+        const pb = prioOrder[b.keutamaan] || 2;
+        return pa - pb;
       });
 
       return list;
@@ -2765,6 +2786,7 @@
     function renderGroupedTasksList(filteredTasks) {
       const container = document.getElementById("tasksCardList");
       const sortMode = document.getElementById("sortTasks").value;
+      const prioOrder = { Tinggi: 1, Sederhana: 2, Rendah: 3 };
 
       // Kumpulkan ikut BatchID berdasarkan penapis aktif, tetapi kira kemajuan daripada semua rekod batch dalam skop
       const matchedBatchIds = [];
@@ -2781,20 +2803,58 @@
         const allInBatch = getTasksByBatchId(bId);
         const rep = allInBatch[0] || {};
         const groupLabel = detectGroupLabel(allInBatch);
+        const total = allInBatch.length;
+        const completed = allInBatch.filter((item) => item.status === "Completed").length;
+        const isComplete100 = total > 0 && completed === total;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        // Kira tarikh akhir terdekat berdasarkan rekod yang belum selesai (supaya tugasan belum 100% siap diutamakan tepat)
+        const pendingItems = isComplete100
+          ? allInBatch
+          : allInBatch.filter((item) => item.status !== "Completed");
+        const dueTimes = pendingItems
+          .map((item) => parseLocalDate(item.tarikhAkhir)?.getTime())
+          .filter((tm) => typeof tm === "number" && !isNaN(tm));
+        const effectiveDueTime = dueTimes.length > 0 ? Math.min(...dueTimes) : 9999999999999;
+
+        const daysLeftList = pendingItems
+          .map((item) => getDaysUntilDue(item))
+          .filter((d) => d !== 9999);
+        const minDaysLeft = daysLeftList.length > 0 ? Math.min(...daysLeftList) : 9999;
+
         return {
           batchId: bId,
           rep,
           tasks: allInBatch,
-          groupLabel
+          groupLabel,
+          total,
+          completed,
+          isComplete100,
+          pct,
+          effectiveDueTime,
+          minDaysLeft
         };
       });
 
       groups.sort((a, b) => {
+        // 1. Kumpulan tugasan yang dah complete 100% sentiasa diturunkan ke bawah sekali
+        if (a.isComplete100 !== b.isComplete100) {
+          return a.isComplete100 ? 1 : -1;
+        }
+
+        // 2. Tugasan belum complete 100%: utamakan yang paling menghampiri tarikh akhir di atas sekali
         if (sortMode === "staffAsc") return a.groupLabel.localeCompare(b.groupLabel);
         if (sortMode === "staffDesc") return b.groupLabel.localeCompare(a.groupLabel);
-        const da = parseLocalDate(a.rep.tarikhAkhir)?.getTime() || 9999999999999;
-        const db = parseLocalDate(b.rep.tarikhAkhir)?.getTime() || 9999999999999;
-        return sortMode === "dueDesc" ? db - da : da - db;
+        if (sortMode === "dueDesc") {
+          if (b.effectiveDueTime !== a.effectiveDueTime) return b.effectiveDueTime - a.effectiveDueTime;
+        } else {
+          if (a.effectiveDueTime !== b.effectiveDueTime) return a.effectiveDueTime - b.effectiveDueTime;
+        }
+
+        const pa = prioOrder[a.rep.keutamaan] || 2;
+        const pb = prioOrder[b.rep.keutamaan] || 2;
+        if (pa !== pb) return pa - pb;
+        return a.pct - b.pct;
       });
 
       document.getElementById("taskCountLabel").textContent =
@@ -2818,12 +2878,13 @@
 
       container.innerHTML = groups.map((g) => {
         const t = g.rep;
-        const total = g.tasks.length;
-        const completed = g.tasks.filter((item) => item.status === "Completed").length;
+        const total = g.total;
+        const completed = g.completed;
+        const isComplete100 = g.isComplete100;
         const inProgress = g.tasks.filter((item) => item.status === "In Progress").length;
         const overdueCount = g.tasks.filter((item) => getOverdueDays(item) > 0).length;
         const maxOverdueDays = g.tasks.reduce((mx, item) => Math.max(mx, getOverdueDays(item)), 0);
-        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        const pct = g.pct;
         const isExpanded = state.expandedBatches.has(g.batchId);
         const safeBatchId = escapeJsAttr(g.batchId);
 
@@ -2833,9 +2894,19 @@
 
         const cardStyle = overdueCount > 0
           ? "border-2 border-red-500 bg-red-50/60 shadow-sm shadow-red-500/10"
-          : "border border-slate-200/90 bg-white shadow-sm";
+          : isComplete100
+            ? "border border-emerald-200/90 bg-emerald-50/25 shadow-sm opacity-90"
+            : "border border-slate-200/90 bg-white shadow-sm";
 
-        const recipientsRows = g.tasks.map((item) => {
+        // Susun penerima dalam senarai kembang: belum selesai di atas, sudah selesai di bawah
+        const sortedRecipients = [...g.tasks].sort((ra, rb) => {
+          const raDone = ra.status === "Completed";
+          const rbDone = rb.status === "Completed";
+          if (raDone !== rbDone) return raDone ? 1 : -1;
+          return String(ra.namaStaf || "").localeCompare(String(rb.namaStaf || ""));
+        });
+
+        const recipientsRows = sortedRecipients.map((item) => {
           const itemOverdue = getOverdueDays(item);
           let stBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pending</span>`;
           if (item.status === "Completed") {
@@ -2857,6 +2928,33 @@
           `;
         }).join("");
 
+        let dueUrgencyBadge = "";
+        if (isComplete100) {
+          dueUrgencyBadge = `
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300">
+              <i class="fa-solid fa-circle-check mr-1"></i>Selesai 100%
+            </span>
+          `;
+        } else if (overdueCount > 0) {
+          dueUrgencyBadge = `
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
+              <i class="fa-solid fa-triangle-exclamation mr-1"></i>${overdueCount} Belum Siap (Lewat ${maxOverdueDays}h)
+            </span>
+          `;
+        } else if (g.minDaysLeft === 0) {
+          dueUrgencyBadge = `
+            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-white">
+              <i class="fa-solid fa-clock mr-1"></i>Akhir Hari Ini
+            </span>
+          `;
+        } else if (g.minDaysLeft > 0 && g.minDaysLeft <= 3) {
+          dueUrgencyBadge = `
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              <i class="fa-solid fa-hourglass-half mr-1"></i>${g.minDaysLeft} hari lagi
+            </span>
+          `;
+        }
+
         return `
           <article class="rounded-2xl p-4 ${cardStyle} transition">
             <div class="flex items-start justify-between gap-2">
@@ -2870,11 +2968,7 @@
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200">
                   <i class="fa-solid fa-users mr-1"></i>${total} Penerima
                 </span>
-                ${overdueCount > 0 ? `
-                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
-                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>${overdueCount} Belum Siap (Lewat ${maxOverdueDays}h)
-                  </span>
-                ` : ""}
+                ${dueUrgencyBadge}
               </div>
 
               <button type="button" onclick="filterByBatch('${safeBatchId}')" title="Urus Kad Individu"
@@ -2993,9 +3087,12 @@
         const batchTotal = batchCounts.get(batchId) || 1;
         const showGroupActions = isSupervisor() && batchTotal > 1;
 
+        const daysLeft = getDaysUntilDue(t);
         const cardStyle = isOverdue
           ? "border-2 border-red-500 bg-red-50/75 shadow-sm shadow-red-500/10"
-          : "border border-slate-200/90 bg-white shadow-sm";
+          : isCompleted
+            ? "border border-emerald-200/90 bg-emerald-50/25 shadow-sm opacity-90"
+            : "border border-slate-200/90 bg-white shadow-sm";
 
         // Cari peranan pemilik kad (jika dalam senarai users)
         const ownerUser = state.users.find(
@@ -3024,9 +3121,21 @@
                     Tugasan Saya
                   </span>
                 ` : ""}
-                ${isOverdue ? `
+                ${isCompleted ? `
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1"></i>Selesai 100%
+                  </span>
+                ` : isOverdue ? `
                   <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
                     <i class="fa-solid fa-triangle-exclamation mr-1"></i>Lewat ${overdueDays} hari
+                  </span>
+                ` : daysLeft === 0 ? `
+                  <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-white">
+                    <i class="fa-solid fa-clock mr-1"></i>Akhir Hari Ini
+                  </span>
+                ` : (daysLeft > 0 && daysLeft <= 3) ? `
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                    <i class="fa-solid fa-hourglass-half mr-1"></i>${daysLeft} hari lagi
                   </span>
                 ` : ""}
               </div>
@@ -3945,6 +4054,10 @@
         }
 
         const savedPresetLabel = state.groupLabelPreset;
+        if (!isEdit && isSupervisor()) {
+          state.taskViewMode = "group";
+          state.activeBatchFilter = "";
+        }
         await fetchAllData(true);
         resetTaskForm();
         switchTab("tugasan");
