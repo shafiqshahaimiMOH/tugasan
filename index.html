@@ -191,9 +191,12 @@
 
         <!-- Label Nama Kumpulan (Auto-Kesan & Boleh Disunting) -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Label Sasaran / Kumpulan</label>
+          <label id="groupShareLabelTitle" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Label Sasaran / Kumpulan</label>
           <input id="groupShareLabelInput" type="text" placeholder="Contoh: Semua Ketua Unit (5 Penerima)"
             class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-slate-800 font-semibold" />
+          <div id="groupShareFollowupHint" class="hidden px-3 py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-medium leading-snug">
+            <i class="fa-solid fa-circle-info mr-1 text-teal-600"></i>Mod <strong>Follow-up</strong> menyenaraikan terus penerima yang belum selesai (<em>Pending</em> &amp; <em>In Progress</em>) pada bahagian <strong>Sasaran</strong>.
+          </div>
         </div>
 
         <!-- Pratonton Mesej (Boleh Disunting Sebelum Hantar) -->
@@ -1098,7 +1101,7 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby-jBQheI20LsW71Mq-lr4im2lyWi4tkccUeijOhJuh9YfEHNpfpbT6lTP7pZjZUVZ8/exec";
     const STORAGE_USER_KEY = "xray_daerah_user_session_v1";
-    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v9";
+    const STORAGE_CACHE_KEY = "xray_daerah_data_cache_v10";
     const UNIT_TITLE_WA = "RADIOLOGI KA DAERAH JEMPOL";
 
     // State Global
@@ -3385,7 +3388,12 @@
 
       if (mode === "followup") {
         const pct = total > 0 ? Math.round((completedList.length / total) * 100) : 0;
-        const activeList = [...pendingOnlyList, ...inProgressList];
+        const activeList = [...pendingOnlyList, ...inProgressList].sort((a, b) => {
+          if (a.status !== b.status) {
+            return a.status === "Pending" ? -1 : 1;
+          }
+          return String(a.namaStaf || "").localeCompare(String(b.namaStaf || ""));
+        });
         const maxOverdue = activeList.reduce((mx, t) => Math.max(mx, getOverdueDays(t)), 0);
         const daysLeft = getDaysUntilDue(rep);
 
@@ -3398,23 +3406,36 @@
         const lines = [
           `*[FOLLOW-UP TUGASAN - ${UNIT_TITLE_WA}]*`,
           ``,
-          `Assalamualaikum & Salam Sejahtera, mohon perhatian staf berikut untuk menyelesaikan dan mengemaskini status tugasan:`,
-          ``,
-          `👥 *Sasaran:* ${targetLabel}`,
-          `📌 *Tajuk:* ${rep.tajuk}`,
-          `📅 *Tarikh Akhir:* ${formatDisplayDate(rep.tarikhAkhir)}${dueSuffix}`,
-          `📊 *Kemajuan:* ${completedList.length}/${total} Selesai (${pct}%)`
+          `Assalamualaikum & Salam Sejahtera, mohon perhatian staf berikut untuk menyelesaikan dan mengemaskini status tugasan:`
         ];
 
         if (incompleteCount > 0) {
-          appendPendingAndInProgressLists(lines);
+          lines.push(``, `👥 *Sasaran (${incompleteCount} Belum Selesai):*`);
+          activeList.forEach((t, idx) => {
+            lines.push(`${idx + 1}. ${t.namaStaf || "-"} (${t.klinik || "-"}) - _${t.status}_`);
+          });
+
+          const progressParts = [];
+          if (pendingOnlyList.length > 0) progressParts.push(`${pendingOnlyList.length} Pending`);
+          if (inProgressList.length > 0) progressParts.push(`${inProgressList.length} In Progress`);
+          const progressSuffix = progressParts.length > 0 ? ` — ${progressParts.join(", ")}` : "";
+
           lines.push(
+            ``,
+            `📌 *Tajuk:* ${rep.tajuk}`,
+            `📅 *Tarikh Akhir:* ${formatDisplayDate(rep.tarikhAkhir)}${dueSuffix}`,
+            `📊 *Kemajuan:* ${completedList.length}/${total} Selesai (${pct}%)${progressSuffix}`,
             ``,
             `🔗 *Sila klik pautan di bawah untuk kemaskini status tugasan masing-masing:*`,
             batchUrl
           );
         } else {
           lines.push(
+            ``,
+            `👥 *Sasaran:* ${targetLabel}`,
+            `📌 *Tajuk:* ${rep.tajuk}`,
+            `📅 *Tarikh Akhir:* ${formatDisplayDate(rep.tarikhAkhir)}`,
+            `📊 *Kemajuan:* ${completedList.length}/${total} Selesai (${pct}%)`,
             ``,
             `🎉 *Terima kasih! Semua penerima telah menyelesaikan tugasan ini.*`,
             ``,
@@ -3482,9 +3503,22 @@
       }
 
       const completedCount = batchTasks.filter((t) => t.status === "Completed").length;
+      const incompleteCount = batchTasks.length - completedCount;
       document.getElementById("groupShareStatsPill").textContent = `${completedCount}/${batchTasks.length} Selesai`;
 
-      const currentLabel = document.getElementById("groupShareLabelInput").value;
+      const labelTitle = document.getElementById("groupShareLabelTitle");
+      const labelInput = document.getElementById("groupShareLabelInput");
+      const followupHint = document.getElementById("groupShareFollowupHint");
+      const showAutoTargets = mode === "followup" && incompleteCount > 0;
+      if (labelTitle) {
+        labelTitle.textContent = showAutoTargets ? "Sasaran Follow-up (Auto)" : "Label Sasaran / Kumpulan";
+      }
+      if (labelInput && followupHint) {
+        labelInput.classList.toggle("hidden", showAutoTargets);
+        followupHint.classList.toggle("hidden", !showAutoTargets);
+      }
+
+      const currentLabel = labelInput ? labelInput.value : "";
       document.getElementById("groupSharePreview").value = buildGroupWhatsAppMessage(batchId, mode, currentLabel);
     }
 
